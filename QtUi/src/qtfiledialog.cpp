@@ -195,13 +195,10 @@ void QtFileDialog::SltBtnOkClicked()
 {
     QString strFile = m_lineEditPath->text();
     if (!strFile.isEmpty()) {
-        if (!strFile.endsWith(".txt")) {
-            strFile.append(".txt");
-        }
 
-        if (!strFile.contains(m_strRootPath)) {
-            strFile = m_strRootPath + "/" + strFile;
-        }
+//        if (!strFile.contains(m_strRootPath)) {
+//            strFile = m_strRootPath + "/" + strFile;
+//        }
         emit signalSelected(strFile);
 //    } else if (!m_bSaveFile) {
 //        emit signalBackHome();
@@ -219,7 +216,7 @@ void QtFileDialog::SltItemClicked(const QModelIndex &index)
         m_listView->setRootIndex(m_model->index(m_strRootPath));
     } else {
         QFileInfo fileInfo(m_model->filePath(index));
-        if (fileInfo.isFile() && (fileInfo.suffix() == "txt"))
+        if (fileInfo.isFile())
         {
             m_lineEditPath->setText(m_model->filePath(index));
         }

@@ -176,5 +176,7 @@
         <file>images/fish/menu_icon.png</file>
         <file>images/fish/menu_icon_pressed.png</file>
         <file>images/fish/poolb.png</file>
+        <file>images/flipclock/menu_icon.png</file>
+        <file>images/flipclock/menu_icon_pressed.png</file>
     </qresource>
 </RCC>

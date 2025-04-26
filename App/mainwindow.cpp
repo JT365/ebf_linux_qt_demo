@@ -26,6 +26,7 @@
 #include "videoplayer.h"
 #include "fingerpaint.h"
 #include "fish.h"
+#include "flipclock.h"
 #include "infoneswidget.h"
 
 #include "qtmessage.h"
@@ -144,6 +145,7 @@ void MainWindow::InitDesktop()
     m_launchItems.insert(24, new LauncherItem(24, nPage, tr("InfoNES Simulator"), QPixmap(":/images/mainwindow/ic_game.png")));
     m_launchItems.insert(25, new LauncherItem(25, nPage, tr("FingerPaint"), QPixmap(":/images/mainwindow/ic_key.png")));
     m_launchItems.insert(26, new LauncherItem(26, nPage, tr("Fish"), QPixmap(":/images/mainwindow/fish-80.png")));
+    m_launchItems.insert(27, new LauncherItem(27, nPage, tr("FlipClock"), QPixmap(":/images/mainwindow/flipclock.png")));
     m_launcherWidget->SetItems(m_launchItems);
 #endif
 }
@@ -274,6 +276,11 @@ void MainWindow::SltCurrentAppChanged(int index)
     case 26: {
     
         m_widgetWorkSpace = new Fish(this);
+}
+        break;
+    case 27: {
+   
+        m_widgetWorkSpace = new FlipClock(this);
 }
         break;
     default:

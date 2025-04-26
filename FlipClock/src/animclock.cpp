@@ -1,0 +1,414 @@
+#include <QtCore>
+#include <QPainter>
+#include <QAction>
+#include <QWidget>
+#include <QMainWindow>
+#include <QTimer>
+#include <QKeyEvent>
+#include <QResizeEvent>
+#include <QApplication>
+#include <QGraphicsScene>
+#include <QGraphicsView>
+ 
+#include "animclock.h"
+
+ 
+    Digits::Digits(const QString &fontdesc, const QString &pattern, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent)
+        : QWidget(parent)
+        , m_number(0)
+        , frame_col(frame)
+        , digi_col(digital)
+        , day_col(daylight)
+    {
+        font_desc=fontdesc;
+
+        if(pattern=="flip") {
+            m_transition = Flip;
+        }
+        else if (pattern == "slide") {
+            m_transition = Slide;
+        }
+        else {
+            m_transition = Rotate;
+        }
+
+        setAttribute(Qt::WA_OpaquePaintEvent, true);
+        setAttribute(Qt::WA_NoSystemBackground, true);
+ 
+        // 定时刷新.
+        connect(&m_animator, SIGNAL(frameChanged(int)), SLOT(update()));
+        m_animator.setFrameRange(0, 10);
+        m_animator.setDuration(600);
+        m_animator.setCurveShape(QTimeLine::EaseInOutCurve);
+    }
+
+    int Digits::transition() const
+    {
+        return m_transition;
+    }
+ 
+    // 设置时分秒的数字
+    void Digits::setNumber(int n)
+    {
+        if (m_number != n)
+        {
+            m_number = qBound(0, n, 99);
+            preparePixmap();
+            update();
+        }
+    }
+ 
+    // 切换到下一状态.
+    void Digits::flipTo(int n)
+    {
+        if (m_number != n)
+        {
+            m_number = qBound(0, n, 99);
+            m_lastPixmap = m_pixmap;
+            preparePixmap();
+            m_animator.stop();
+            m_animator.start();
+        }
+    }
+
+
+    // 绘制数字背景.
+    void Digits::drawFrame(QPainter *p, const QRect &rect)
+    {
+        p->setPen(Qt::NoPen);
+
+        // 画外面的圆角矩形.
+        p->setBrush(QBrush(QColor(frame_col)));
+        QRect r = rect;
+        p->drawRoundedRect(r, 15, 15, Qt::RelativeSize);
+  
+        // 画白色背景中间的横线
+        QPalette pal = palette();
+        p->setPen(QPen(pal.color(QPalette::Window), 5));
+        int y = rect.top() + rect.height() / 2 - 1;
+        p->drawLine(rect.left(), y, rect.right(), y);
+    }
+ 
+    // 绘制数字.
+    QPixmap Digits::drawDigits(int n, const QRect &rect)
+    {
+        int scaleFactor = 2;
+ 
+        // 如果数字只有一位，前置0.
+        QString str = QString::number(n);
+        if (str.length() == 1)
+            str.prepend("0");
+ 
+        QFont font;
+        font.setFamily(font_desc);
+        int fontHeight = scaleFactor * 0.55 * rect.height();
+        font.setPixelSize(fontHeight);
+        font.setBold(true);
+ 
+        QPixmap pixmap(rect.size() * scaleFactor);
+        pixmap.fill(Qt::transparent);
+ 
+        QPainter p;
+        p.begin(&pixmap);
+        p.setFont(font);
+        QPen pen;
+        pen.setBrush(QBrush(QColor(digi_col)));
+        p.setPen(pen);
+        p.drawText(pixmap.rect(), Qt::AlignCenter, str);
+        p.end();
+ 
+        return pixmap.scaledToWidth(width(), Qt::SmoothTransformation);
+    }
+ 
+    // 绘制数字图像.
+    void Digits::preparePixmap()
+    {
+        m_pixmap = QPixmap(size());
+        m_pixmap.fill(Qt::transparent);
+ 
+        QPainter p;
+        p.begin(&m_pixmap);
+        p.drawPixmap(0, 0, drawDigits(m_number, rect()));
+        p.end();
+    }
+ 
+    // 绘制静止.
+    void Digits::paintStatic()
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.fillRect(rect(), palette().color(QPalette::Window));
+ 
+        int pad = width() / 10;
+        drawFrame(&p, rect().adjusted(pad, pad, -pad, -pad));
+        p.drawPixmap(0, 0, m_pixmap);
+
+        if (m_transition == Flip) {
+            p.setPen(QPen(palette().color(QPalette::Window), 5));
+            int y = rect().top() + rect().height() / 2 - 1;
+            p.drawLine(rect().left(), y, rect().right(), y);
+        }
+    }
+ 
+    // 绘制滑动.
+    void Digits::paintSlide()
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.fillRect(rect(), palette().color(QPalette::Window));
+ 
+        int pad = width() / 10;
+        QRect fr = rect().adjusted(pad, pad, -pad, -pad);
+        drawFrame(&p, fr);
+        p.setClipRect(fr);
+        //sets the clip region to the given rectangle using the given clip operation
+ 
+        int y = height() * m_animator.currentFrame() / 10;
+        p.drawPixmap(0, y, m_lastPixmap);
+        //Draw last-time state pixmap from 0 to height()(Y Coordinate)  in 0.6 second
+ 
+        p.drawPixmap(0, y - height(), m_pixmap);
+        //Draw current-time state pixmap from -height() to 0 (Y Coordinate) in 0.6 second
+    }
+ 
+    // 绘制翻页.
+    void Digits::paintFlip()
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.fillRect(rect(), palette().color(QPalette::Window));
+ 
+        int hw = width() / 2;
+        int hh = height() / 2;
+ 
+        // behind is the new pixmap
+        int pad = width() / 10;
+        QRect fr = rect().adjusted(pad, pad, -pad, -pad);
+        drawFrame(&p, fr);
+        p.drawPixmap(0, 0, m_pixmap);
+
+        int index = m_animator.currentFrame();
+ 
+        if (index <= 5)
+        {
+
+            // the top part of the old pixmap is flipping
+            int angle = -180 * index / 10;
+            QTransform transform;
+            transform.translate(hw, hh);
+            //Moves the coordinate system to the center of widget
+ 
+            transform.rotate(angle, Qt::XAxis);
+            //Rotates the coordinate system counterclockwise by angle about the X axis
+ 
+            p.setTransform(transform);
+            drawFrame(&p, fr.adjusted(-hw, -hh, -hw, -hh));
+            p.drawPixmap(-hw, -hh, m_lastPixmap);
+
+            // the bottom part is still the old pixmap
+            p.resetTransform();
+            p.setClipRect(0, hh, width(), hh);
+            //Enables clipping, and sets the clip region to the rectangle beginning at (0, hh) with the given width and height
+ 
+            drawFrame(&p, fr);
+            p.drawPixmap(0, 0, m_lastPixmap);
+
+        }
+        else
+        {
+            p.setClipRect(0, hh, width(), hh);
+ 
+            // the bottom part is still the old pixmap
+            drawFrame(&p, fr);
+            p.drawPixmap(0, 0, m_lastPixmap);
+
+            // the bottom part of the new pixmap is flipping
+            int angle = 180 - 180 * m_animator.currentFrame() / 10;
+            QTransform transform;
+            transform.translate(hw, hh);
+            transform.rotate(angle, Qt::XAxis);
+            p.setTransform(transform);
+            drawFrame(&p, fr.adjusted(-hw, -hh, -hw, -hh));
+            p.drawPixmap(-hw, -hh, m_pixmap);
+            p.resetTransform(); 
+        }
+
+        p.setClipRect(0, 0, width(), height());
+        p.setPen(QPen(palette().color(QPalette::Window), 5));
+        int j = rect().top() + rect().height() / 2 - 1;
+        p.drawLine(rect().left(), j, rect().right(), j); 
+    }
+ 
+    // 绘制旋转.
+    void Digits::paintRotate()
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.fillRect(rect(), palette().color(QPalette::Window));
+         
+        int pad = width() / 10;
+        QRect fr = rect().adjusted(pad, pad, -pad, -pad);
+        drawFrame(&p, fr);
+        p.setClipRect(fr);
+ 
+        int angle1 = -180 * m_animator.currentFrame() / 10;
+        int angle2 = 180 - 180 * m_animator.currentFrame() / 10;
+        int angle = (m_animator.currentFrame() <= 5) ? angle1 : angle2;
+        QPixmap pix = (m_animator.currentFrame() <= 5) ? m_lastPixmap : m_pixmap;
+ 
+        QTransform transform;
+        transform.translate(width() / 2, height() / 2);
+        transform.rotate(angle, Qt::XAxis);
+ 
+        p.setTransform(transform);
+        p.drawPixmap(-width() / 2, -height() / 2, pix);
+    }
+
+    void Digits::resizeEvent(QResizeEvent*)
+    {
+        preparePixmap();
+        update();
+    }
+ 
+    void Digits::paintEvent(QPaintEvent *event)
+    {
+        Q_UNUSED(event)
+
+        if (m_animator.state() == QTimeLine::Running)
+        {
+            if (m_transition == Slide)
+                paintSlide();
+            else if (m_transition == Flip) {
+                paintFlip();
+            }
+            else if (m_transition == Rotate)
+                paintRotate();
+        }
+        else
+        {
+            paintStatic();
+        }
+    }
+ 
+ 
+
+    DigiFlip::DigiFlip(const QString &timeformat, const QString &fontdesc, const QString &pattern, const QString &theme, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent)
+        : QWidget(parent)
+    {
+        time_format = timeformat;
+        _theme = theme;
+
+        // 设置窗口背景
+        setAutoFillBackground(true);
+
+        QPalette pal = palette();
+        pal.setColor(QPalette::Window, QColor(canvas));
+        setPalette(pal);
+
+        m_hour = new Digits(fontdesc, pattern, frame, digital, daylight, this);
+        m_minute = new Digits(fontdesc, pattern, frame, digital, daylight, this);
+        m_second = new Digits(fontdesc, pattern, frame, digital, daylight, this);
+
+        // 一秒刷新一次.
+        connect(&m_timer, &QTimer::timeout, [this]{
+            this->updateTime();
+        });
+        m_timer.start(1000);
+ 
+//        QTime t = QTime::currentTime();
+//        m_hour->setNumber(t.hour());
+//        m_minute->setNumber(t.minute());
+//        m_second->setNumber(t.second());
+        updateTime();
+ 
+    }
+
+    // 刷新时间.
+    void DigiFlip::updateTime()
+    {
+        QTime t = QTime::currentTime();
+        m_hour->flipTo(t.hour());
+        m_minute->flipTo(t.minute());
+        m_second->flipTo(t.second());
+    }
+
+    void DigiFlip::resizeEvent(QResizeEvent*)
+    {
+        int digitsWidth, digitsHeight;
+        int x, y;
+
+        if (width() > height()) {
+            if ((time_format == "%R") || (time_format == "%H:%M")) {
+                digitsWidth = width() / 2;
+                digitsHeight = digitsWidth * 1.2;
+ 
+                y = (height() - digitsHeight) / 2;
+ 
+                m_hour->resize(digitsWidth, digitsHeight);
+                m_hour->move(0, y);
+                m_hour->show();
+ 
+                m_minute->resize(digitsWidth, digitsHeight);
+                m_minute->move(width() / 2, y);
+                m_minute->show();
+                m_second->hide();
+            }
+            else {
+                digitsWidth = width() / 3;
+                digitsHeight = digitsWidth * 1.2;
+ 
+                y = (height() - digitsHeight) / 2;
+ 
+                m_hour->resize(digitsWidth, digitsHeight);
+                m_hour->move(0, y);
+                m_hour->show();
+ 
+                m_minute->resize(digitsWidth, digitsHeight);
+                m_minute->move(width() / 3, y);
+                m_minute->show();
+ 
+                m_second->resize(digitsWidth, digitsHeight);
+                m_second->move(width() * 2 / 3, y);
+                m_second->show();
+            }
+        }
+        else {
+            if ((time_format == "%R") || (time_format == "%H:%M")) {
+                digitsHeight = height() / 2;
+                digitsWidth = digitsHeight;
+ 
+                x = (width() - digitsWidth) / 2;
+ 
+                m_hour->resize(digitsWidth, digitsHeight);
+                m_hour->move(x, 0);
+                m_hour->show();
+ 
+                m_minute->resize(digitsWidth, digitsHeight);
+                m_minute->move(x, height() / 2);
+                m_minute->show();
+                m_second->hide();              
+            }
+            else {
+                digitsHeight = height() / 3;
+                digitsWidth = digitsHeight;
+ 
+                x = (width() - digitsWidth) / 2;
+ 
+                m_hour->resize(digitsWidth, digitsHeight);
+                m_hour->move(x, 0);
+                m_hour->show();
+ 
+                m_minute->resize(digitsWidth, digitsHeight);
+                m_minute->move(x, height() / 3);
+                m_minute->show();
+ 
+                m_second->resize(digitsWidth, digitsHeight);
+                m_second->move(x, height() * 2 / 3);   
+                m_second->show();             
+            }
+        }
+    }
