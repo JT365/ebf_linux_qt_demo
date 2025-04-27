@@ -161,8 +161,8 @@ void FlipClock::resizeEvent(QResizeEvent *e)
 
     m_animclock->resize(this->size());
     m_fileDialog->resize(this->size());
-    m_scaleX = (this->width() * 1.0) / m_nBaseWidth;
-    m_scaleY = (this->height() * 1.0) / m_nBaseHeight;
+//    m_scaleX = (this->width() * 1.0) / m_nBaseWidth;
+//    m_scaleY = (this->height() * 1.0) / m_nBaseHeight;
 
     m_titleBar->resize(this->width(), 50 * m_scaleY);
     m_titleBar->move(0, -m_titleBar->height());
