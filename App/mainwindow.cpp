@@ -117,7 +117,6 @@ void MainWindow::InitWidget() {
 
 void MainWindow::InitDesktop()
 {
-    bool bMiniBoard = AppConfig::ReadSetting("System", "mini", false).toBool();
 #if 1
     // 第一页
     int nPage = 0;
@@ -125,12 +124,8 @@ void MainWindow::InitDesktop()
     m_launchItems.insert(7, new LauncherItem(7, nPage, tr("Calendar"), QPixmap(":/images/mainwindow/ic_clock.png")));
     m_launchItems.insert(8, new LauncherItem(8, nPage, tr("EBook"), QPixmap(":/images/mainwindow/ic_ebook.png")));
     m_launchItems.insert(10, new LauncherItem(10, nPage, tr("Calculator"), QPixmap(":/images/mainwindow/ic_calc.png")));
-
-    // mini板卡取消功能
-    if (!bMiniBoard) {
-        m_launchItems.insert(1, new LauncherItem(1, nPage, tr("Videos"), QPixmap(":/images/mainwindow/ic_video.png")));
-        m_launchItems.insert(11, new LauncherItem(11, nPage, tr("Music"), QPixmap(":/images/mainwindow/ic_music.png")));
-    }
+    m_launchItems.insert(1, new LauncherItem(1, nPage, tr("Videos"), QPixmap(":/images/mainwindow/ic_video.png")));
+    m_launchItems.insert(11, new LauncherItem(11, nPage, tr("Music"), QPixmap(":/images/mainwindow/ic_music.png")));
 
     // 第二页
     nPage++;
