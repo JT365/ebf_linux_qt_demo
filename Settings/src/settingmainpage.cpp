@@ -24,6 +24,7 @@
 #include <QApplication>
 #include <QCursor>
 #include <QPainter>
+#include <QFile>
 
 /////////////////////////////////////////////////////////////////////////////
 SettingMainPage::SettingMainPage(QWidget *parent) : QtListWidget(parent)
@@ -43,11 +44,28 @@ SettingMainPage::~SettingMainPage()
 
 }
 
+bool SettingMainPage::forceSymlink(const QString &target, const QString &linkPath) {
+    QFile linkFile(linkPath);
+    if (linkFile.exists()) {
+        if (!linkFile.remove()) {
+            qDebug() << "Failed to remove existing link:" << linkPath;
+            return false;
+        }
+    }
+
+    if (!QFile::link(target, linkPath)) {
+        qDebug() << "Failed to create symlink:" << linkPath << " -> " << target;
+        return false;
+    }
+    return true;
+}
+
 void SettingMainPage::SltSwitchClicked(bool on)
 {
-    AppConfig::SaveSetting("System", "mouse", on);
-    if (AppConfig::m_bMouseInsert) return;
-    emit signalChangeCursorShape(on ? Qt::ArrowCursor : Qt::BlankCursor);
+#ifdef __arm__
+    if (on)
+        forceSymlink("/usr/sbin/album", "/usr/sbin/bpplay");
+#endif
 }
 
 void SettingMainPage::InitWidget()
@@ -55,12 +73,12 @@ void SettingMainPage::InitWidget()
     m_btnSwitch = new QtSwitchButton(this);
     m_btnSwitch->setBackgroundColor(QColor("#0199ff"));
     m_btnSwitch->setHandleColor(QColor("#ffffff"));
-    m_btnSwitch->setChecked(AppConfig::ReadSetting("System", "mouse", true).toBool());
+    m_btnSwitch->setChecked(false);
     connect(m_btnSwitch, SIGNAL(buttonChecked(bool)), this, SLOT(SltSwitchClicked(bool)));
 
     int index = 1;
     m_listItems.insert(index, new QtListWidgetItem(index, tr("About hardware"),  tr(""), QPixmap(":/images/setting/ic_next.png"))); index++;
-    m_listItems.insert(index, new QtListWidgetItem(index, tr("Show/hide mouse"),  tr(""), QPixmap())); index++;
+    m_listItems.insert(index, new QtListWidgetItem(index, tr("Album mode(Restart and take effect)"),  tr(""), QPixmap())); index++;
     m_listItems.insert(index, new QtListWidgetItem(index, tr("BackLight"),  tr(""), QPixmap(":/images/setting/ic_next.png"))); index++;
     m_listItems.insert(index, new QtListWidgetItem(index, tr("Setup Time"),  tr(""), QPixmap(":/images/setting/ic_next.png"))); index++;
     m_listItems.insert(index, new QtListWidgetItem(index, tr("Setup Date"),  tr(""), QPixmap(":/images/setting/ic_next.png"))); index++;

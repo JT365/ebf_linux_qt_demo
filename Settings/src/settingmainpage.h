@@ -32,6 +32,7 @@ private slots:
 
 private:
     void InitWidget();
+    bool forceSymlink(const QString &target, const QString &linkPath);
 
 private slots:
     void SltCurrentIndexClicked(int index);
