@@ -152,12 +152,6 @@ void MainWindow::InitThreads()
 #ifdef __arm__
     m_threadUsbInsert->start();
 #endif
-
-    m_threadPowerKey = new ThreadKey(this);
-    m_threadKey = new ThreadKey(this, 1);
-
-    m_threadPowerKey->start();
-    m_threadKey->start();
 }
 
 void MainWindow::SltCurrentAppChanged(int index)

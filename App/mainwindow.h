@@ -54,8 +54,6 @@ private:
     bool                 m_bStartApp;
 
     ThreadMouseCheck    *m_threadUsbInsert;
-    ThreadKey           *m_threadPowerKey;
-    ThreadKey           *m_threadKey;
 
 #ifdef CHECK_MOUSE_BY_TIMER
     int              m_nMouseCheckId;
