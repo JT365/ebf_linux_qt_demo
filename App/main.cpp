@@ -74,16 +74,31 @@ int main(int argc, char *argv[])
     splash->SetMainWidget(new MainWindow);
     splash->Start();
 #else
-    MainWindow w;
-    w.setWindowTitle(QStringLiteral("Elephant Qt Demo"));
-    // 主要是控制HDMI输出，如果是LCD显示，此行无关紧要
-    w.resize(AppConfig::GetDesktopSize());
+    QWidget screen;
+    screen.setWindowTitle(QStringLiteral("Elephant Qt Demo"));
+    QPalette pal = screen.palette();
+    pal.setColor(QPalette::Window, Qt::black); // 或 QPalette::Background
+    screen.setPalette(pal);
+    screen.setAutoFillBackground(true);
 
-#ifdef __arm__
-    w.showFullScreen();
-#else
-    w.show();
-#endif
+    // 主要是控制HDMI输出，如果是LCD显示，此行无关紧要
+    QSize screenSize = AppConfig::GetDesktopSize();
+    screen.resize(screenSize);
+    int x=0;
+    int y=0;
+    if (screenSize.width()>854) {
+        x=(screenSize.width()-854)/2;
+        screenSize.setWidth(854);
+    }
+    if (screenSize.height()>515)
+        screenSize.setHeight(515);
+
+    MainWindow w;
+    qDebug() << "Resize main window to" << screenSize.width() << screenSize.height();
+    w.resize(screenSize);
+    w.setParent(&screen);
+    w.move(x,y);
+    screen.show();
 
 #endif
 
