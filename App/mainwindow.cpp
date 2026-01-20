@@ -269,7 +269,7 @@ void MainWindow::SltCurrentAppChanged(int index)
         break;
     case 27: {
    
-        m_widgetWorkSpace = new FlipClock(this);
+        m_widgetWorkSpace = new FlipClock((QWidget*)this->parent());
 }
         break;
     default:
@@ -278,7 +278,7 @@ void MainWindow::SltCurrentAppChanged(int index)
     }
 
     if (NULL != m_widgetWorkSpace) {
-        m_widgetWorkSpace->resize(this->size());
+        m_widgetWorkSpace->resize(((QWidget*)m_widgetWorkSpace->parent())->size());
         connect(m_widgetWorkSpace, SIGNAL(signalBackHome()), this, SLOT(SltBackHome()));
         connect(m_widgetWorkSpace, SIGNAL(signalAnimationFinished()), this, SLOT(SltAppStartOk()));
 

@@ -101,7 +101,6 @@ void FlipClock::LoadFlipClock()
     }
 
     m_animclock = temp;
-    m_animclock->resize(this->size());
     m_animclock->show();
 }
 
@@ -158,8 +157,10 @@ void FlipClock::SltFileDialogClose()
 void FlipClock::resizeEvent(QResizeEvent *e)
 {
     SetScaleValue();
+    qDebug() << "flipclock resize event" << this->width() << this->height();
 
     m_animclock->resize(this->size());
+
     m_fileDialog->resize(this->size());
 //    m_scaleX = (this->width() * 1.0) / m_nBaseWidth;
 //    m_scaleY = (this->height() * 1.0) / m_nBaseHeight;
