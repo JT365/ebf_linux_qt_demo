@@ -48,6 +48,6 @@ QSize AppConfig::GetDesktopSize() {
 
     return QSize(lcd_width, lcd_height);
 #else
-    return QSize(800, 480);
+    return QSize(1280, 480);
 #endif
 }
