@@ -180,7 +180,7 @@
         p.setRenderHint(QPainter::SmoothPixmapTransform, true);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.fillRect(rect(), palette().color(QPalette::Window));
- 
+
         int hw = width() / 2;
         int hh = height() / 2;
  
@@ -188,12 +188,15 @@
         int pad = width() / 10;
         QRect fr = rect().adjusted(pad, pad, -pad, -pad);
         drawFrame(&p, fr);
-        p.drawPixmap(0, 0, m_pixmap);
 
         int index = m_animator.currentFrame();
  
         if (index <= 5)
         {
+            p.setClipRect(0, 0, width(), hh*index/5);
+            p.drawPixmap(0, 0, m_pixmap);
+
+            p.setClipRect(0, 0, width(), hh);
 
             // the top part of the old pixmap is flipping
             int angle = -180 * index / 10;
@@ -210,20 +213,22 @@
 
             // the bottom part is still the old pixmap
             p.resetTransform();
+
             p.setClipRect(0, hh, width(), hh);
             //Enables clipping, and sets the clip region to the rectangle beginning at (0, hh) with the given width and height
- 
+
             drawFrame(&p, fr);
             p.drawPixmap(0, 0, m_lastPixmap);
 
         }
         else
         {
-            p.setClipRect(0, hh, width(), hh);
+            p.setClipRect(0, hh*(index-1)/5, width(), hh*(10-index)/5);
  
             // the bottom part is still the old pixmap
-            drawFrame(&p, fr);
             p.drawPixmap(0, 0, m_lastPixmap);
+
+            p.setClipRect(0, hh, width(), hh);
 
             // the bottom part of the new pixmap is flipping
             int angle = 180 - 180 * m_animator.currentFrame() / 10;
@@ -234,12 +239,16 @@
             drawFrame(&p, fr.adjusted(-hw, -hh, -hw, -hh));
             p.drawPixmap(-hw, -hh, m_pixmap);
             p.resetTransform(); 
+
+            p.setClipRect(0, 0, width(), hh);
+            drawFrame(&p, fr);
+            p.drawPixmap(0, 0, m_pixmap);
         }
 
         p.setClipRect(0, 0, width(), height());
         p.setPen(QPen(palette().color(QPalette::Window), 5));
         int j = rect().top() + rect().height() / 2 - 1;
-        p.drawLine(rect().left(), j, rect().right(), j); 
+        p.drawLine(rect().left(), j, rect().right(), j);
     }
  
     // 绘制旋转.
