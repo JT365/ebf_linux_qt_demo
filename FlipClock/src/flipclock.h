@@ -53,7 +53,7 @@ private:
     QRgb daylight;
 
 private:
-    void LoadFlipClock();
+    void LoadDigiFlip();
     void ShowToolBar();
 
 private slots:

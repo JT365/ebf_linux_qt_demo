@@ -32,7 +32,7 @@ FlipClock::FlipClock(QWidget *parent) : QtAnimationWidget(parent)
     }
 
     m_animclock = NULL;
-    LoadFlipClock();
+    LoadDigiFlip();
 
     m_titleBar = new FlipClockTitleBarWidget(this);
     m_titleBar->SetText("FlipClock");
@@ -63,7 +63,7 @@ FlipClock::~FlipClock()
 
 }
 
-void FlipClock::LoadFlipClock()
+void FlipClock::LoadDigiFlip()
 {
     bool ok;
     DigiFlip *temp;
@@ -145,7 +145,7 @@ void FlipClock::SltFileSelected(const QString &fileName)
     m_strDirPath = fileInfo.absoluteFilePath();
 
     // 重新扫描
-    LoadFlipClock();
+    LoadDigiFlip();
     SltFileDialogClose();
 }
 
@@ -168,7 +168,7 @@ void FlipClock::resizeEvent(QResizeEvent *e)
     m_titleBar->resize(this->width(), 50 * m_scaleY);
     m_titleBar->move(0, -m_titleBar->height());
 
-    setGeometry(0, 0, this->width(), this->height());
+//    setGeometry(0, 0, this->width(), this->height());
 
     QWidget::resizeEvent(e);
 }
