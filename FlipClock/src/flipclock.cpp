@@ -94,7 +94,7 @@ void FlipClock::LoadDigiFlip()
     daylight = (QRgb)settings.value("daylight-color", "0xFFFF0000").toString().toUInt(&ok, 16);
     qDebug() << "FlipClock init" << pattern << format << font << theme << canvas << frame << digital << daylight;
 
-    temp = new DigiFlip(format, font, pattern, theme, canvas, frame, digital, daylight, this);
+    temp = new DigiFlip(AppConfig::GetDesktopSize(), format, font, pattern, theme, canvas, frame, digital, daylight, this);
     if (m_animclock!=NULL) {
         temp->stackUnder(m_titleBar);
         delete m_animclock;

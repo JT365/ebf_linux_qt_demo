@@ -9,6 +9,9 @@
 #include <QTimer>
 #include <QKeyEvent>
 #include <QResizeEvent>
+#include <QGraphicsScene>
+#include <QGraphicsView>
+#include <QLayout>
 
 // 绘制数字钟白色背景和数字.
 class Digits: public QWidget
@@ -24,7 +27,7 @@ public:
         Rotate
     };
 
-    Digits(const QString &fontdesc, const QString &pattern, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent);
+    Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent);
 
     int transition() const;
 
@@ -69,6 +72,7 @@ private:
     QPixmap m_lastPixmap;// 上一幅数字图像.
     QTimeLine m_animator;
 
+    QRgb canvas_col;
     QRgb frame_col;
     QRgb digi_col;
     QRgb day_col;
@@ -81,7 +85,7 @@ class DigiFlip : public QWidget
     Q_OBJECT
 
 public:
-    DigiFlip(const QString &timeformat, const QString &fontdesc, const QString &pattern, const QString &theme, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent = nullptr);
+    DigiFlip(const QSize &size, const QString &timeformat, const QString &fontdesc, const QString &pattern, const QString &theme, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent = nullptr);
 
 private:
     // 刷新时间.
@@ -95,7 +99,11 @@ private:
     Digits *m_hour;
     Digits *m_minute;
     Digits *m_second;
-
+    QGraphicsView *mg_hour;
+    QGraphicsView *mg_minute;
+    QGraphicsView *mg_second;
+    QVBoxLayout* vlayout;
+    QHBoxLayout* hlayout;
     QString time_format;
     QString _theme;
     QRgb canvas_col;
