@@ -59,6 +59,9 @@ private:
     // 绘制旋转.
     void paintRotate();
 
+private slots:
+    void updateFrame(int);
+
 protected:
     void resizeEvent(QResizeEvent*) override;
 
@@ -71,6 +74,7 @@ private:
     QPixmap m_pixmap;// 当前数字图像.
     QPixmap m_lastPixmap;// 上一幅数字图像.
     QTimeLine m_animator;
+    QRect m_fr;
 
     QRgb canvas_col;
     QRgb frame_col;
