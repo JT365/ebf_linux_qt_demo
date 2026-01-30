@@ -27,7 +27,7 @@ public:
         Rotate
     };
 
-    Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent);
+    Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, int period, QWidget *parent);
 
     int transition() const;
 
@@ -55,6 +55,8 @@ private:
 
     // 绘制翻页.
     void paintFlip();
+    void paintFlipPixmap(QPixmap *pix);
+    void flipSkeleton();
 
     // 绘制旋转.
     void paintRotate();
@@ -82,6 +84,12 @@ private:
     QRgb day_col;
 
     QString font_desc;
+
+};
+
+struct pixMan {
+    bool valid;
+    QPixmap *pixmap;
 };
 
 class DigiFlip : public QWidget
@@ -91,6 +99,10 @@ class DigiFlip : public QWidget
 public:
     DigiFlip(const QSize &size, const QString &timeformat, const QString &fontdesc, const QString &pattern, const QString &theme, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent = nullptr);
 
+    static bool getPixMan(int num, int index, QPixmap** pixmap);
+    static void setPixMan(int num, int index, QPixmap* pixmap);
+
+    void initPixMan(const QSize &size);
 private:
     // 刷新时间.
     void updateTime();

@@ -95,12 +95,14 @@ void FlipClock::LoadDigiFlip()
     qDebug() << "FlipClock init" << pattern << format << font << theme << canvas << frame << digital << daylight;
 
     temp = new DigiFlip(AppConfig::GetDesktopSize(), format, font, pattern, theme, canvas, frame, digital, daylight, this);
+
     if (m_animclock!=NULL) {
         temp->stackUnder(m_titleBar);
         delete m_animclock;
     }
 
     m_animclock = temp;
+    m_animclock->move(0,0);
     m_animclock->show();
 }
 
@@ -160,6 +162,7 @@ void FlipClock::resizeEvent(QResizeEvent *e)
     qDebug() << "flipclock resize event" << this->width() << this->height();
 
     m_animclock->resize(this->size());
+//    m_animclock->move(0,0);
 
     m_fileDialog->resize(this->size());
 //    m_scaleX = (this->width() * 1.0) / m_nBaseWidth;
@@ -168,7 +171,7 @@ void FlipClock::resizeEvent(QResizeEvent *e)
     m_titleBar->resize(this->width(), 50 * m_scaleY);
     m_titleBar->move(0, -m_titleBar->height());
 
-//    setGeometry(0, 0, this->width(), this->height());
+    setGeometry(0, 0, this->width(), this->height());
 
     QWidget::resizeEvent(e);
 }
