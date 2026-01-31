@@ -72,6 +72,8 @@ protected:
 private:
     int m_number;// 数字.
     int m_transition;// 动效.
+    int m_shadowindex;
+    int m_whitestrip;
 
     QPixmap m_pixmap;// 当前数字图像.
     QPixmap m_lastPixmap;// 上一幅数字图像.
