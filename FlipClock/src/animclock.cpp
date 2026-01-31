@@ -637,15 +637,15 @@
                 y = (height() - digitsHeight) / 2;
 
                 mg_hour->resize(digitsWidth, digitsHeight);
-                mg_hour->move(0, y);
+                mg_hour->move(0, 0);
                 mg_hour->show();
 
                 mg_minute->resize(digitsWidth, digitsHeight);
-                mg_minute->move(width() / 3, y);
+                mg_minute->move(width() / 3, 0);
                 mg_minute->show();
 
                 mg_second->resize(digitsWidth, digitsHeight);
-                mg_second->move(width() * 2 / 3, y);
+                mg_second->move(width() * 2 / 3, 0);
                 mg_second->show();
             }
         }
@@ -684,9 +684,6 @@
                 mg_second->show();
             }
         }
-
-        mg_hour->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-        mg_minute->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
         QWidget::resizeEvent(e);
         qDebug() << "mc_hour resize" << mc_hour->sceneRect();

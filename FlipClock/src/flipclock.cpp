@@ -102,7 +102,7 @@ void FlipClock::LoadDigiFlip()
     }
 
     m_animclock = temp;
-    m_animclock->show();
+//    m_animclock->show();
 }
 
 void FlipClock::ShowToolBar()
