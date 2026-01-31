@@ -115,6 +115,9 @@ private:
     Digits *m_hour;
     Digits *m_minute;
     Digits *m_second;
+    QGraphicsScene *mc_hour;
+    QGraphicsScene *mc_minute;
+    QGraphicsScene *mc_second;
     QGraphicsView *mg_hour;
     QGraphicsView *mg_minute;
     QGraphicsView *mg_second;

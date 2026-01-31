@@ -27,16 +27,16 @@
 
         int dx1,dx2,dy1,dy2;
         if (width()>height()) {
-            dx1=width()/10;
-            dy1=0;
-            dx2=-width()/10;
-            dy2=0;
+            dx1=width()/20;
+            dy1=height()/10;
+            dx2=-width()/20;
+            dy2=-height()/10;
         }
         else {
-            dx1=0;
-            dy1=height()/10;
-            dx2=0;
-            dy2=-height()/10;
+            dx1=width()/10;
+            dy1=height()/20;
+            dx2=-width()/10;
+            dy2=-height()/20;
         }
         m_fr = rect().adjusted(dx1, dy1, dx2, dy2);
         qDebug() << "box adjusted" << rect() << m_fr;
@@ -488,7 +488,7 @@
 
         // screen in landscape mode
         if (size.width() > size.height()) {
-            hlayout = new QHBoxLayout(this);
+
             if ((time_format == "%R") || (time_format == "%H:%M")) {
                 m_hour = new Digits(QSize(size.width()/2, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
                 m_minute = new Digits(QSize(size.width()/2, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
@@ -500,10 +500,9 @@
                 QGraphicsScene *digit2 = new QGraphicsScene();
                 digit1->addWidget(m_hour);
                 digit2->addWidget(m_minute);
-                QGraphicsView *view1 = new QGraphicsView(digit1);
-                QGraphicsView *view2 = new QGraphicsView(digit2);
-                hlayout->addWidget(view1);
-                hlayout->addWidget(view2);
+                mg_hour = new QGraphicsView(digit1, this);
+                mg_minute = new QGraphicsView(digit2, this);
+
             }
             else {
                 m_hour = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
@@ -512,16 +511,16 @@
                 if (pattern=="flip") {
                     initPixMan(QSize(size.width()/3, size.height()/2));
                 }
-#if 0
-                QGraphicsScene *digit1 = new QGraphicsScene();
-                QGraphicsScene *digit2 = new QGraphicsScene();
-                QGraphicsScene *digit3 = new QGraphicsScene();
-                digit1->addWidget(m_hour);
-                digit2->addWidget(m_minute);
-                digit3->addWidget(m_second);
-                mg_hour = new QGraphicsView(digit1);
-                mg_minute = new QGraphicsView(digit2);
-                mg_second = new QGraphicsView(digit3);
+
+                mc_hour = new QGraphicsScene();
+                mc_minute = new QGraphicsScene();
+                mc_second = new QGraphicsScene();
+                mc_hour->addWidget(m_hour);
+                mc_minute->addWidget(m_minute);
+                mc_second->addWidget(m_second);
+                mg_hour = new QGraphicsView(mc_hour, this);
+                mg_minute = new QGraphicsView(mc_minute, this);
+                mg_second = new QGraphicsView(mc_second, this);
                 mg_hour->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_hour->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_hour->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -541,32 +540,24 @@
                 mg_second->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
                 mg_second->setFixedHeight(size.height());
                 mg_second->rotate(0);
-#endif
-                hlayout->addWidget(m_hour);
-                hlayout->addWidget(m_minute);
-                hlayout->addWidget(m_second);
 
             }
         }
         // screen in portriate mode
         else {
-            QVBoxLayout* layout=new QVBoxLayout(this);
 
             if ((time_format == "%R") || (time_format == "%H:%M")) {
                 m_hour = new Digits(QSize(size.width(), size.height()/2), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
                 m_minute = new Digits(QSize(size.width(), size.height()/2), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
 
-                layout->addWidget(m_hour);
-                layout->addWidget(m_minute);
+
             }
             else {
-                m_hour = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
-                m_minute = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
-                m_second = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 600, this);
+                m_hour = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_minute = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_second = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 600, nullptr);
 
-                layout->addWidget(m_hour);
-                layout->addWidget(m_minute);
-                layout->addWidget(m_second);
+
             }
         }
 
@@ -620,10 +611,86 @@
 
     void DigiFlip::resizeEvent(QResizeEvent* e)
     {
+        int digitsWidth, digitsHeight;
+        int x, y;
+
+        if (width() > height()) {
+            if ((time_format == "%R") || (time_format == "%H:%M")) {
+                digitsWidth = width() / 2;
+                digitsHeight = digitsWidth * 1.2;
+
+                y = (height() - digitsHeight) / 2;
+
+                mg_hour->resize(digitsWidth, digitsHeight);
+                mg_hour->move(0, y);
+                mg_hour->show();
+
+                mg_minute->resize(digitsWidth, digitsHeight);
+                mg_minute->move(width() / 2, y);
+                mg_minute->show();
+                mg_second->hide();
+            }
+            else {
+                digitsWidth = width() / 3;
+                digitsHeight = digitsWidth * 1.2;
+
+                y = (height() - digitsHeight) / 2;
+
+                mg_hour->resize(digitsWidth, digitsHeight);
+                mg_hour->move(0, y);
+                mg_hour->show();
+
+                mg_minute->resize(digitsWidth, digitsHeight);
+                mg_minute->move(width() / 3, y);
+                mg_minute->show();
+
+                mg_second->resize(digitsWidth, digitsHeight);
+                mg_second->move(width() * 2 / 3, y);
+                mg_second->show();
+            }
+        }
+        else {
+            if ((time_format == "%R") || (time_format == "%H:%M")) {
+                digitsHeight = height() / 2;
+                digitsWidth = digitsHeight;
+
+                x = (width() - digitsWidth) / 2;
+
+                mg_hour->resize(digitsWidth, digitsHeight);
+                mg_hour->move(x, 0);
+                mg_hour->show();
+
+                mg_minute->resize(digitsWidth, digitsHeight);
+                mg_minute->move(x, height() / 2);
+                mg_minute->show();
+                mg_second->hide();
+            }
+            else {
+                digitsHeight = height() / 3;
+                digitsWidth = digitsHeight;
+
+                x = (width() - digitsWidth) / 2;
+
+                mg_hour->resize(digitsWidth, digitsHeight);
+                mg_hour->move(x, 0);
+                mg_hour->show();
+
+                mg_minute->resize(digitsWidth, digitsHeight);
+                mg_minute->move(x, height() / 3);
+                mg_minute->show();
+
+                mg_second->resize(digitsWidth, digitsHeight);
+                mg_second->move(x, height() * 2 / 3);
+                mg_second->show();
+            }
+        }
+
+        mg_hour->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+        mg_minute->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
         QWidget::resizeEvent(e);
-        qDebug() << "hbox resize" << hlayout->geometry().size();
-//        qDebug() << "mg_hour resize" << mg_hour->geometry().size();
+        qDebug() << "mc_hour resize" << mc_hour->sceneRect();
+        qDebug() << "mg_hour resize" << mg_hour->geometry().size();
         qDebug() << "m_hour resize" << m_hour->geometry().size();
         qDebug() << "position" << this->geometry();
     }
