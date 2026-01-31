@@ -269,7 +269,7 @@ void MainWindow::SltCurrentAppChanged(int index)
         break;
     case 27: {
    
-        m_widgetWorkSpace = new FlipClock((QWidget* )this->parent());
+        m_widgetWorkSpace = new FlipClock((QWidget*)this->parent());
 }
         break;
     default:
