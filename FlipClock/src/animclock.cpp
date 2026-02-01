@@ -510,7 +510,6 @@
 
         // 设置窗口背景
         setAutoFillBackground(true);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
         QPalette pal = palette();
         pal.setColor(QPalette::Window, QColor(canvas));
