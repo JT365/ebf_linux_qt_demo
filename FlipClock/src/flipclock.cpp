@@ -95,7 +95,6 @@ void FlipClock::LoadDigiFlip()
     qDebug() << "FlipClock init" << pattern << format << font << theme << canvas << frame << digital << daylight;
 
     temp = new DigiFlip(AppConfig::GetDesktopSize(), format, font, pattern, theme, canvas, frame, digital, daylight, this);
-
     if (m_animclock!=NULL) {
         temp->stackUnder(m_titleBar);
         delete m_animclock;
