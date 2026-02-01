@@ -101,7 +101,7 @@ void FlipClock::LoadDigiFlip()
     }
 
     m_animclock = temp;
-//    m_animclock->show();
+    m_animclock->show();
 }
 
 void FlipClock::ShowToolBar()
@@ -168,7 +168,7 @@ void FlipClock::resizeEvent(QResizeEvent *e)
     m_titleBar->resize(this->width(), 50 * m_scaleY);
     m_titleBar->move(0, -m_titleBar->height());
 
-//    setGeometry(0, 0, this->width(), this->height());
+    setGeometry(0, 0, this->width(), this->height());
 
     QWidget::resizeEvent(e);
 }

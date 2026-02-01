@@ -558,7 +558,7 @@
                 if (pattern=="flip") {
                     initPixMan(QSize(size.width()/3, size.height()/2));
                 }
-
+#if 0
                 mc_hour = new QGraphicsScene();
                 mc_minute = new QGraphicsScene();
                 mc_second = new QGraphicsScene();
@@ -570,25 +570,26 @@
                 mg_second = new QGraphicsView(mc_second, this);
                 mg_hour->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_hour->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-//                mg_hour->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+                mg_hour->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
                 mg_hour->setStyleSheet("padding:0px;border:0px");
-//                mg_hour->setFixedHeight(size.height());
+                mg_hour->setFixedHeight(size.height());
 
                 mg_hour->rotate(0);
                 mg_minute->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_minute->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_minute->setStyleSheet("padding:0px;border:0px");
-//                mg_minute->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//                mg_minute->setFixedHeight(size.height());
+                mg_minute->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+                mg_minute->setFixedHeight(size.height());
 
                 mg_minute->rotate(0);
                 mg_second->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_second->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_second->setStyleSheet("padding:0px;border:0px");
-//                mg_second->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//                mg_second->setFixedHeight(size.height());
+                mg_second->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+                mg_second->setFixedHeight(size.height());
 
                 mg_second->rotate(0);
+#endif
             }
         }
         // screen in portriate mode
@@ -693,27 +694,30 @@
                 y = (height() - digitsHeight) / 2;
                 m_hour->resize(digitsWidth, height());
 
-                mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_hour->resize(digitsWidth, height());
-                mg_hour->move(0, 0);
-                mg_hour->show();
-                //m_hour->move(0, 0);
-                //m_hour->show();
-                m_minute->resize(digitsWidth, height());
-                mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_minute->resize(digitsWidth, height());
-                mg_minute->move(width() / 3, 0);
-                mg_minute->show();
-                //m_minute->move(width() / 3, 0);
-                //m_minute->show();
+//                mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
+//                mg_hour->resize(digitsWidth, height());
+//                mg_hour->move(0, 0);
+//                mg_hour->setFixedHeight(height());
+//                mg_hour->show();
+                m_hour->move(0, 0);
+                m_hour->show();
+//                m_minute->resize(digitsWidth, height());
+//                mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
+//                mg_minute->resize(digitsWidth, height());
+//                mg_minute->move(width() / 3, 0);
+//                mg_minute->setFixedHeight(height());
+//                mg_minute->show();
+                m_minute->move(width() / 3, 0);
+                m_minute->show();
 
-                m_second->resize(digitsWidth, height());
-                mc_second->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_second->resize(digitsWidth, height());
-                mg_second->move(width() * 2 / 3, 0);
-                mg_second->show();
-                //m_second->move(width() * 2 / 3, 0);
-                //m_second->show();
+//                m_second->resize(digitsWidth, height());
+//                mc_second->setSceneRect(mc_hour->itemsBoundingRect());
+//                mg_second->resize(digitsWidth, height());
+//                mg_second->move(width() * 2 / 3, 0);
+//                mg_second->setFixedHeight(height());
+//                mg_second->show();
+                m_second->move(width() * 2 / 3, 0);
+                m_second->show();
             }
         }
         else {
