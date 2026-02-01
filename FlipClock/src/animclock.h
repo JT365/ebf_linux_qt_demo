@@ -54,9 +54,9 @@ private:
     void paintSlide();
 
     // 绘制翻页.
-    void paintFlip();
+    void paintFlip(QPaintEvent *event);
     void paintFlipPixmap(QPixmap *pix);
-    void flipSkeleton();
+    void flipSkeleton(QPaintEvent *event);
 
     // 绘制旋转.
     void paintRotate();
@@ -74,6 +74,8 @@ private:
     int m_transition;// 动效.
     int m_shadowindex;
     int m_whitestrip;
+    int m_forceupdate;
+    QRect m_currentrect;
 
     QPixmap m_pixmap;// 当前数字图像.
     QPixmap m_lastPixmap;// 上一幅数字图像.

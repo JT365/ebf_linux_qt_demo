@@ -35,6 +35,7 @@
         }
         m_shadowindex = -1;
         m_whitestrip = 0;
+        m_forceupdate = 1;
 
         setAttribute(Qt::WA_OpaquePaintEvent, true);
         setAttribute(Qt::WA_NoSystemBackground, true);
@@ -183,7 +184,7 @@
     }
  
     // 绘制翻页.
-    void Digits::paintFlip()
+    void Digits::paintFlip(QPaintEvent *event)
     {
         QPainter p(this);
         p.setRenderHint(QPainter::SmoothPixmapTransform, true);
@@ -225,6 +226,15 @@
         }
         else
         {
+            // redraw upper half when there is mouse click
+            if ((event->rect() != m_currentrect)) {
+                p.setClipRect(0, 0, width(), hh);
+                p.fillRect(QRect(rect().x(), rect().y(), rect().width(), rect().height()/2), canvas_col);
+                drawFrame(&p, m_fr);
+                p.drawPixmap(0, 0, m_pixmap);
+            }
+
+            p.setClipRect(0, hh, width(), hh);
             p.fillRect(QRect(rect().x(), rect().y()+rect().height()/2, rect().width(), rect().height()/2+1), canvas_col);
             p.setClipRect(0, hh*(index-1)/5, width(), hh*(11-index)/6);
             drawFrame(&p, m_fr);
@@ -351,7 +361,7 @@
     }
 
     // 绘制翻页.
-    void Digits::flipSkeleton()
+    void Digits::flipSkeleton(QPaintEvent *event)
     {
 
         if (m_whitestrip==0) {
@@ -360,7 +370,7 @@
             paintStatic();
         }
         else if (m_number >= 5) {
-            return paintFlip();
+            return paintFlip(event);
         }
 
         QPainter p(this);
@@ -394,6 +404,14 @@
             p.drawPixmap(0, 0, *pix);
         }
         else {
+            // redraw upper half when there is mouse click on screen
+            if (event->rect() != m_currentrect) {
+                p.setClipRect(0, 0, width(), hh);
+                p.fillRect(QRect(rect().x(), rect().y(), rect().width(), rect().height()/2), canvas_col);
+                drawFrame(&p, m_fr);
+                p.drawPixmap(0, 0, m_pixmap);
+            }
+
             p.setClipRect(0, hh+1+height()%2, width(), hh);
             // just go if pixmap valid
             if (DigiFlip::getPixMan(m_number, index, &pix)) {
@@ -442,11 +460,12 @@
                 int hh = height() / 2;
                 m_shadowindex = m_animator.currentFrame();
                 if (index<=5) {
-                    update(rect().x(), rect().y(), rect().width(), hh);
+                    m_currentrect=QRect(rect().x(), rect().y(), rect().width(), hh);
                 }
                 else {
-                    update(rect().x(), rect().y()+hh+1, rect().width(), hh);
+                    m_currentrect=QRect(rect().x(), rect().y()+hh+1, rect().width(), hh);
                 }
+                update(m_currentrect);
             }
             else if (m_transition == Rotate)
                 update();
@@ -468,7 +487,7 @@
             if (m_transition == Slide)
                 paintSlide();
             else if (m_transition == Flip) {
-                flipSkeleton();
+                flipSkeleton(event);
             }
             else if (m_transition == Rotate)
                 paintRotate();
@@ -516,14 +535,13 @@
 
             }
             else {
-                m_hour = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
-                m_minute = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
-                m_second = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, this);
+                m_hour = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_minute = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_second = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
                 if (pattern=="flip") {
                     initPixMan(QSize(size.width()/3, size.height()/2));
                 }
 
-#if 0
                 mc_hour = new QGraphicsScene();
                 mc_minute = new QGraphicsScene();
                 mc_second = new QGraphicsScene();
@@ -554,7 +572,6 @@
 //                mg_second->setFixedHeight(size.height());
 
                 mg_second->rotate(0);
-#endif
             }
         }
         // screen in portriate mode
@@ -651,27 +668,27 @@
                 y = (height() - digitsHeight) / 2;
                 m_hour->resize(digitsWidth, height());
 
-                //mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
-                //mg_hour->resize(digitsWidth, height());
-                //mg_hour->move(0, 0);
-                //mg_hour->show();
-                m_hour->move(0, 0);
-                m_hour->show();
+                mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
+                mg_hour->resize(digitsWidth, height());
+                mg_hour->move(0, 0);
+                mg_hour->show();
+                //m_hour->move(0, 0);
+                //m_hour->show();
                 m_minute->resize(digitsWidth, height());
-                //mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
-                //mg_minute->resize(digitsWidth, height());
-                //mg_minute->move(width() / 3, 0);
-                //mg_minute->show();
-                m_minute->move(width() / 3, 0);
-                m_minute->show();
+                mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
+                mg_minute->resize(digitsWidth, height());
+                mg_minute->move(width() / 3, 0);
+                mg_minute->show();
+                //m_minute->move(width() / 3, 0);
+                //m_minute->show();
 
                 m_second->resize(digitsWidth, height());
-                //mc_second->setSceneRect(mc_hour->itemsBoundingRect());
-                //mg_second->resize(digitsWidth, height());
-                //mg_second->move(width() * 2 / 3, 0);
-                //mg_second->show();
-                m_second->move(width() * 2 / 3, 0);
-                m_second->show();
+                mc_second->setSceneRect(mc_hour->itemsBoundingRect());
+                mg_second->resize(digitsWidth, height());
+                mg_second->move(width() * 2 / 3, 0);
+                mg_second->show();
+                //m_second->move(width() * 2 / 3, 0);
+                //m_second->show();
             }
         }
         else {
