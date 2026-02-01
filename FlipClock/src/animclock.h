@@ -47,14 +47,12 @@ private:
     // 绘制数字图像.
     void preparePixmap();
 
-    // 绘制静止.
-    void paintStatic();
+
 
     // 绘制滑动.
     void paintSlide();
 
-    // 绘制翻页.
-    void paintFlip(QPaintEvent *event);
+
     void paintFlipPixmap(QPixmap *pix);
     void flipSkeleton(QPaintEvent *event);
 
@@ -65,15 +63,18 @@ private slots:
     void updateFrame(int);
 
 protected:
-    void resizeEvent(QResizeEvent*) override;
+    // 绘制静止.
+    void paintStatic();
 
+    // 绘制翻页.
+    void paintFlip(QPaintEvent *event);
+    void resizeEvent(QResizeEvent*) override;
     void paintEvent(QPaintEvent *event) override;
 
 private:
     int m_number;// 数字.
     int m_transition;// 动效.
     int m_shadowindex;
-    int m_whitestrip;
     int m_forceupdate;
     QRect m_currentrect;
 
@@ -82,6 +83,8 @@ private:
     QTimeLine m_animator;
     QRect m_fr;
 
+protected:
+    int m_whitestrip;
     QRgb canvas_col;
     QRgb frame_col;
     QRgb digi_col;
@@ -89,6 +92,57 @@ private:
 
     QString font_desc;
 
+};
+
+class Hour : public Digits {
+public:
+
+    // 子类带参构造函数，显式调用父类构造函数
+    Hour(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, int period, QWidget *parent) : Digits(size, fontdesc, pattern, canvas, frame, digital, daylight, period, parent) {
+    }
+private:
+
+    // 绘制数字.
+    QPixmap drawDigits(int n, const QRect &rect) {
+        int scaleFactor = 2;
+
+        // 如果数字只有一位，前置0.
+        QString str = QString::number(n);
+        if (str.length() == 1)
+            str.prepend("0");
+
+        QFont font;
+        font.setFamily(font_desc);
+        int fontHeight = scaleFactor * 0.55 * rect.height();
+        font.setPixelSize(fontHeight);
+        font.setBold(true);
+
+        QPixmap pixmap(rect.size() * scaleFactor);
+        pixmap.fill(Qt::transparent);
+
+        QPainter p;
+        p.begin(&pixmap);
+        p.setFont(font);
+        QPen pen;
+        pen.setBrush(QBrush(QColor(digi_col)));
+        p.setPen(pen);
+        p.drawText(pixmap.rect(), Qt::AlignCenter, str);
+        p.end();
+
+        return pixmap.scaledToWidth(width(), Qt::SmoothTransformation);
+    }
+
+    void flipSkeleton(QPaintEvent *event) {
+
+        if (m_whitestrip==0) {
+            qDebug() << "draw first image";
+            m_whitestrip = 1;
+            paintStatic();
+        }
+        else {
+            return paintFlip(event);
+        }
+    }
 };
 
 struct pixMan {

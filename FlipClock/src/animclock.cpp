@@ -12,7 +12,7 @@
 #include <QLayout>
 
 #include "animclock.h"
-
+#define DIGITS_BUFFER_NUM 5
  
     Digits::Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, int period, QWidget *parent)
         : QWidget(parent)
@@ -94,9 +94,9 @@
         p->drawRoundedRect(r, 15, 15, Qt::RelativeSize);
   
         // 画白色背景中间的横线
-        QPalette pal = palette();
-        p->setPen(QPen(QColor(canvas_col), 5));
-        int y = rect.top() + rect.height() / 2 - 1;
+//        QPalette pal = palette();
+//        p->setPen(QPen(QColor(canvas_col), 5));
+//        int y = rect.top() + rect.height() / 2 - 1;
 //        p->drawLine(rect.left(), y, rect.right(), y);
     }
  
@@ -199,8 +199,8 @@
         int index = m_shadowindex;
         if (index <= 5)
         {
-
-            p.fillRect(QRect(rect().x(), rect().y(), rect().width(), rect().height()/2), canvas_col);
+            // draw upper half image
+            p.fillRect(QRect(rect().x(), rect().y(), rect().width(), hh+1), canvas_col);
             p.setClipRect(0, 0, width(), hh*(index+1)/6);
             drawFrame(&p, m_fr);
             p.drawPixmap(0, 0, m_pixmap);
@@ -227,14 +227,15 @@
         {
             // redraw upper half when there is mouse click
             if ((event->rect() != m_currentrect)) {
+                qDebug() << "redraw upper half" << event->rect();
                 p.setClipRect(0, 0, width(), hh);
-                p.fillRect(QRect(rect().x(), rect().y(), rect().width(), rect().height()/2), canvas_col);
+                p.fillRect(QRect(rect().x(), rect().y(), rect().width(), hh+1), canvas_col);
                 drawFrame(&p, m_fr);
                 p.drawPixmap(0, 0, m_pixmap);
             }
 
             p.setClipRect(0, hh, width(), hh);
-            p.fillRect(QRect(rect().x(), rect().y()+hh, rect().width(), rect().height()/2), canvas_col);
+            p.fillRect(QRect(rect().x(), rect().y()+hh, rect().width(), hh+1), canvas_col);
             p.setClipRect(0, hh*(index-1)/5, width(), hh*(11-index)/6);
             drawFrame(&p, m_fr);
 
@@ -257,7 +258,7 @@
 
         p.setClipRect(0, 0, width(), height());
         p.setPen(QPen(QColor(canvas_col), 6));
-        int j = rect().top() + rect().height() / 2 ;
+        int j = rect().top() + hh ;
         p.drawLine(rect().left(), j, rect().right(), j);
     }
 
@@ -283,7 +284,7 @@
             drawFrame(&p, m_fr);
             p.drawPixmap(0, 0, m_pixmap);
 
-            p.setClipRect(0, hh*(index+1)/6, pix->width(), pix->height()-5);
+            p.setClipRect(0, hh*(index+1)/6, pix->width(), pix->height());
 
             // the top part of the old pixmap is flipping
             int angle = -180 * index / 10;
@@ -362,7 +363,7 @@
             m_whitestrip = 1;
             paintStatic();
         }
-        else if (m_number >= 5) {
+        else if (m_number >= DIGITS_BUFFER_NUM) {
             return paintFlip(event);
         }
 
@@ -382,41 +383,24 @@
         {
             p.setClipRect(0, 0, width(), hh);
             // just go if pixmap valid
-            if (DigiFlip::getPixMan(m_number, index, &pix)) {
-                if (index==1)
-                    qDebug() << "valid pic#" << index;
-            }
-            // render to pixmap and then show
-            else {
-                if (index==2)
-                    qDebug() << "no valid pic#" << index;
+            if (!DigiFlip::getPixMan(m_number, index, &pix)) {
                 paintFlipPixmap(pix);
                 DigiFlip::setPixMan(m_number, index, pix);
-
             }
-            qDebug() << "pix size" << pix->size();
-            qDebug() << "rect" << width() << height();
             p.drawPixmap(0, 0, *pix);
         }
         else {
             // redraw upper half when there is mouse click on screen
             if (event->rect() != m_currentrect) {
                 p.setClipRect(0, 0, width(), hh);
-                p.fillRect(QRect(rect().x(), rect().y(), rect().width(), rect().height()/2), canvas_col);
+                p.fillRect(QRect(rect().x(), rect().y(), rect().width(), hh), canvas_col);
                 drawFrame(&p, m_fr);
                 p.drawPixmap(0, 0, m_pixmap);
             }
 
             p.setClipRect(0, hh, width(), hh);
             // just go if pixmap valid
-            if (DigiFlip::getPixMan(m_number, index, &pix)) {
-                if (index==6)
-                    qDebug() << "valid pic#" << index;
-            }
-            // render to pixmap and then show
-            else {
-                if (index==7)
-                    qDebug() << "no valid pic#" << index;
+            if (!DigiFlip::getPixMan(m_number, index, &pix)) {
                 paintFlipPixmap(pix);
                 DigiFlip::setPixMan(m_number, index, pix);
             }
@@ -424,7 +408,7 @@
         }
         p.setClipRect(0, 0, width(), height());
         p.setPen(QPen(QColor(canvas_col), 6));
-        int j = rect().top() + rect().height() / 2 ;
+        int j = rect().top() + hh ;
         p.drawLine(rect().left(), j, rect().right(), j);
     }
 
@@ -444,7 +428,7 @@
             dy2=-height()/20;
         }
         m_fr = rect().adjusted(dx1, dy1, dx2, dy2);
-        qDebug() << "box adjusted" << rect() << m_fr;
+        qDebug() << "frame adjusted" << rect() << m_fr;
         preparePixmap();
     }
 
@@ -462,14 +446,12 @@
                     m_currentrect=QRect(rect().x(), rect().y(), rect().width(), hh+1);
                 }
                 else {
-                    m_currentrect=QRect(rect().x(), rect().y()+hh-1, rect().width(), hh);
+                    m_currentrect=QRect(rect().x(), rect().y()+hh-1, rect().width(), hh+1);
                 }
                 update(m_currentrect);
             }
             else if (m_transition == Rotate)
                 update();
-            else
-                qDebug() << "some conditions missed here";
         }
         else {
             qDebug() << "should not arrive here";
@@ -490,9 +472,6 @@
             }
             else if (m_transition == Rotate)
                 paintRotate();
-            else {
-                qDebug() << "some conditions missed";
-            }
         }
         else
         {
@@ -532,6 +511,45 @@
                 mg_hour = new QGraphicsView(digit1, this);
                 mg_minute = new QGraphicsView(digit2, this);
 
+            }
+            else if ((time_format == "%r")){
+                m_hour = new Hour(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_minute = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_second = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 600, nullptr);
+                if (pattern=="flip") {
+                    initPixMan(QSize(size.width()/3, size.height()/2));
+                }
+
+                mc_hour = new QGraphicsScene();
+                mc_minute = new QGraphicsScene();
+                mc_second = new QGraphicsScene();
+                mc_hour->addWidget(m_hour);
+                mc_minute->addWidget(m_minute);
+                mc_second->addWidget(m_second);
+                mg_hour = new QGraphicsView(mc_hour, this);
+                mg_minute = new QGraphicsView(mc_minute, this);
+                mg_second = new QGraphicsView(mc_second, this);
+                mg_hour->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_hour->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+//                mg_hour->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+                mg_hour->setStyleSheet("padding:0px;border:0px");
+//                mg_hour->setFixedHeight(size.height());
+
+                mg_hour->rotate(0);
+                mg_minute->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_minute->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_minute->setStyleSheet("padding:0px;border:0px");
+//                mg_minute->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+//                mg_minute->setFixedHeight(size.height());
+
+                mg_minute->rotate(0);
+                mg_second->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_second->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_second->setStyleSheet("padding:0px;border:0px");
+//                mg_second->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+//                mg_second->setFixedHeight(size.height());
+
+                mg_second->rotate(0);
             }
             else {
                 m_hour = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
@@ -582,6 +600,14 @@
 
 
             }
+            else if ((time_format == "%r")) {
+                m_hour = new Hour(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_minute = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_second = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 600, nullptr);
+                if (pattern=="flip") {
+                    initPixMan(QSize(size.width()/3, size.height()/2));
+                }
+            }
             else {
                 m_hour = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
                 m_minute = new Digits(QSize(size.width(), size.height()/3), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
@@ -610,7 +636,7 @@
     {
         int i,j;
 
-        for (i=0; i<5; i++) {
+        for (i=0; i<DIGITS_BUFFER_NUM; i++) {
             for (j=0; j<12; j++) {
                 m_flipPixmap[i][j].valid = false;
                 m_flipPixmap[i][j].pixmap = new QPixmap(size);
@@ -620,14 +646,14 @@
 
     bool DigiFlip::getPixMan(int num, int index, QPixmap** pixmap)
     {
-        *pixmap = m_flipPixmap[num%5][index].pixmap;
-        return m_flipPixmap[num%5][index].valid;
+        *pixmap = m_flipPixmap[num%DIGITS_BUFFER_NUM][index].pixmap;
+        return m_flipPixmap[num%DIGITS_BUFFER_NUM][index].valid;
     }
 
     void DigiFlip::setPixMan(int num, int index, QPixmap* pixmap)
     {
-        m_flipPixmap[num%5][index].pixmap = pixmap;
-        m_flipPixmap[num%5][index].valid = true;
+        m_flipPixmap[num%DIGITS_BUFFER_NUM][index].pixmap = pixmap;
+        m_flipPixmap[num%DIGITS_BUFFER_NUM][index].valid = true;
     }
 
     // 刷新时间.
