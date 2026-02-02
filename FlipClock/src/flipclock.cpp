@@ -61,6 +61,11 @@ FlipClock::~FlipClock()
         m_timerShow->stop();
     }
 
+    // release memory whenever flipclock exit
+    if (m_animclock!=NULL) {
+        delete m_animclock;
+        m_animclock = NULL;
+    }
 }
 
 void FlipClock::LoadDigiFlip()

@@ -28,6 +28,7 @@ public:
     };
 
     Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, int period, QWidget *parent);
+    ~Digits();
 
     int transition() const;
 
@@ -156,11 +157,13 @@ class DigiFlip : public QWidget
 
 public:
     DigiFlip(const QSize &size, const QString &timeformat, const QString &fontdesc, const QString &pattern, const QString &theme, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent = nullptr);
+    ~DigiFlip();
 
     static bool getPixMan(int num, int index, QPixmap** pixmap);
     static void setPixMan(int num, int index, QPixmap* pixmap);
 
-    void initPixMan(const QSize &size);
+    static void initPixMan(const QSize &size);
+    static void deinitPixMan();
 private:
     // 刷新时间.
     void updateTime();
@@ -179,8 +182,6 @@ private:
     QGraphicsView *mg_hour;
     QGraphicsView *mg_minute;
     QGraphicsView *mg_second;
-    QVBoxLayout* vlayout;
-    QHBoxLayout* hlayout;
     QString time_format;
     QString _theme;
     QRgb canvas_col;
