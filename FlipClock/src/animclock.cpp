@@ -527,22 +527,39 @@
         if (size.width() > size.height()) {
 
             if ((time_format == "%R") || (time_format == "%H:%M")) {
-                m_hour = new Digits(QSize(size.width()/2, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
-                m_minute = new Digits(QSize(size.width()/2, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                m_hour = new Hour(QSize(size.width()/2, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 900, nullptr);
+                m_minute = new Digits(QSize(size.width()/2, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 900, nullptr);
                 if (pattern=="flip") {
                     initPixMan(QSize(size.width()/2, size.height()/2));
                 }
 
-                QGraphicsScene *digit1 = new QGraphicsScene();
-                QGraphicsScene *digit2 = new QGraphicsScene();
-                digit1->addWidget(m_hour);
-                digit2->addWidget(m_minute);
-                mg_hour = new QGraphicsView(digit1, this);
-                mg_minute = new QGraphicsView(digit2, this);
+                mc_hour = new QGraphicsScene();
+                mc_minute = new QGraphicsScene();
+
+                mc_hour->addWidget(m_hour);
+                mc_minute->addWidget(m_minute);
+
+                mg_hour = new QGraphicsView(mc_hour, this);
+                mg_minute = new QGraphicsView(mc_minute, this);
+
+                mg_hour->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_hour->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_hour->setStyleSheet("padding:0px;border:0px");
+                mg_hour->rotate(0);
+                mg_minute->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_minute->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+                mg_minute->setStyleSheet("padding:0px;border:0px");
+                mg_minute->rotate(0);
 
             }
-            else if ((time_format == "%r")){
-                m_hour = new Hour(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 900, nullptr);
+            else {
+                if ((time_format == "%r")){
+                    m_hour = new Hour(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 900, nullptr);
+                }
+                else {
+                    m_hour = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
+                }
+
                 m_minute = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 900, nullptr);
                 m_second = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 900, nullptr);
                 if (pattern=="flip") {
@@ -581,46 +598,7 @@
 
                 mg_second->rotate(0);
             }
-            else {
-                m_hour = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
-                m_minute = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 1800, nullptr);
-                m_second = new Digits(QSize(size.width()/3, size.height()), fontdesc, pattern, canvas, frame, digital, daylight, 800, nullptr);
-                if (pattern=="flip") {
-                    initPixMan(QSize(size.width()/3, size.height()/2));
-                }
 
-                mc_hour = new QGraphicsScene();
-                mc_minute = new QGraphicsScene();
-                mc_second = new QGraphicsScene();
-                mc_hour->addWidget(m_hour);
-                mc_minute->addWidget(m_minute);
-                mc_second->addWidget(m_second);
-                mg_hour = new QGraphicsView(mc_hour, this);
-                mg_minute = new QGraphicsView(mc_minute, this);
-                mg_second = new QGraphicsView(mc_second, this);
-                mg_hour->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-                mg_hour->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-                mg_hour->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//                mg_hour->setStyleSheet("padding:0px;border:0px");
-//                mg_hour->setFixedHeight(size.height());
-
-                mg_hour->rotate(0);
-                mg_minute->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-                mg_minute->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-                mg_minute->setStyleSheet("padding:0px;border:0px");
-//                mg_minute->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//                mg_minute->setFixedHeight(size.height());
-
-                mg_minute->rotate(0);
-                mg_second->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-                mg_second->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-                mg_second->setStyleSheet("padding:0px;border:0px");
-//                mg_second->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//                mg_second->setFixedHeight(size.height());
-
-                mg_second->rotate(0);
-
-            }
         }
         // screen in portriate mode
         else {
@@ -729,15 +707,19 @@
                 digitsHeight = digitsWidth * 1.2;
 
                 y = (height() - digitsHeight) / 2;
+                m_hour->resize(digitsWidth, height());
 
-                mg_hour->resize(digitsWidth, digitsHeight);
-                mg_hour->move(0, y);
+                mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
+                mg_hour->resize(digitsWidth, height());
+                mg_hour->move(0, 0);
                 mg_hour->show();
 
-                mg_minute->resize(digitsWidth, digitsHeight);
-                mg_minute->move(width() / 2, y);
+                m_minute->resize(digitsWidth, height());
+                mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
+                mg_minute->resize(digitsWidth, height());
+                mg_minute->move(width() / 2, 0);
                 mg_minute->show();
-                mg_second->hide();
+
             }
             else {
                 digitsWidth = width() / 3;

@@ -43,7 +43,7 @@ private:
     void drawFrame(QPainter *p, const QRect &rect);
 
     // 绘制数字.
-    QPixmap drawDigits(int n, const QRect &rect);
+    virtual QPixmap drawDigits(int n, const QRect &rect);
 
     // 绘制数字图像.
     void preparePixmap();
@@ -104,13 +104,19 @@ public:
 private:
 
     // 绘制数字.
-    QPixmap drawDigits(int n, const QRect &rect) {
+    QPixmap drawDigits(int n, const QRect &rect) override {
         int scaleFactor = 2;
 
+        QString prefix;
+        if (n>13) {
+            prefix="PM";
+            n=n-12;
+        }
+        else {
+            prefix="AM";
+        }
         // 如果数字只有一位，前置0.
         QString str = QString::number(n);
-        if (str.length() == 1)
-            str.prepend("0");
 
         QFont font;
         font.setFamily(font_desc);
@@ -128,6 +134,23 @@ private:
         pen.setBrush(QBrush(QColor(digi_col)));
         p.setPen(pen);
         p.drawText(pixmap.rect(), Qt::AlignCenter, str);
+
+        if (str.length() == 1) {
+            fontHeight = scaleFactor * 0.12 * rect.height();
+
+            font.setPixelSize(fontHeight);
+            p.setFont(font);
+            p.setPen(QColor(139, 0, 0));
+            p.drawText(QRect(100, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+        }
+        else {
+            fontHeight = scaleFactor * 0.07 * rect.height();
+
+            font.setPixelSize(fontHeight);
+            p.setFont(font);
+            p.setPen(QColor(139, 0, 0));
+            p.drawText(QRect(60, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+        }
         p.end();
 
         return pixmap.scaledToWidth(width(), Qt::SmoothTransformation);
