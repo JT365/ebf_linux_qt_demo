@@ -241,6 +241,7 @@
         }
         else
         {
+
             // redraw upper half when there is mouse click
             if (!m_currentrect.intersects(event->rect()))  {
                 qDebug() << "redraw upper half" << event->rect() << m_currentrect;
@@ -249,6 +250,8 @@
 //                drawFrame(&p, m_fr);
                 p.drawPixmap(0, 0, m_pixmap);
             }
+            else {
+
 
             p.setClipRect(0, hh, width(), hh);
             p.fillRect(QRect(rect().x(), rect().y()+hh, w, hh+1), canvas_col);
@@ -276,6 +279,8 @@
 
                 // the bottom part is still the old pixmap
                 p.drawPixmap(0, 0, m_pixmap);
+                m_shadowindex = -1;
+            }
             }
         }
 
@@ -431,6 +436,7 @@
 //                drawFrame(&p, m_fr);
                 p.drawPixmap(0, 0, m_pixmap);
             }
+            else {
 
             p.setClipRect(0, hh, w, hh);
             // just go if pixmap valid
@@ -439,6 +445,10 @@
                 DigiFlip::setPixMan(m_number, index, pix);
             }
             p.drawPixmap(0, hh, *pix);
+
+            if (index==10)
+                m_shadowindex = -1;
+            }
         }
 
         p.setClipRect(0, 0, w, height());
@@ -530,7 +540,9 @@
 
         int w = size.width();
         int h = size.height();
+
         // screen in landscape mode
+        m_second = NULL;
         if (w > h) {
 
             if ((time_format == "%R") || (time_format == "%H:%M")) {
@@ -642,7 +654,8 @@
         QTime t = QTime::currentTime();
         m_hour->setNumber(t.hour());
         m_minute->setNumber(t.minute());
-        m_second->setNumber(t.second());
+        if (m_second)
+             m_second->setNumber(t.second());
 //        updateTime();
  
     }
@@ -700,7 +713,8 @@
         QTime t = QTime::currentTime();
         m_hour->flipTo(t.hour());
         m_minute->flipTo(t.minute());
-        m_second->flipTo(t.second());
+        if (m_second)
+            m_second->flipTo(t.second());
     }
 
     void DigiFlip::resizeEvent(QResizeEvent* e)
