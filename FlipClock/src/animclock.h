@@ -55,7 +55,7 @@ private:
 
 
     void paintFlipPixmap(QPixmap *pix);
-    void flipSkeleton(QPaintEvent *event);
+    virtual void flipSkeleton(QPaintEvent *event);
 
     // 绘制旋转.
     void paintRotate();
@@ -136,12 +136,12 @@ private:
         p.drawText(pixmap.rect(), Qt::AlignCenter, str);
 
         if (str.length() == 1) {
-            fontHeight = scaleFactor * 0.12 * rect.height();
+            fontHeight = scaleFactor * 0.1 * rect.height();
 
             font.setPixelSize(fontHeight);
             p.setFont(font);
             p.setPen(QColor(139, 0, 0));
-            p.drawText(QRect(100, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+            p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
         }
         else {
             fontHeight = scaleFactor * 0.07 * rect.height();
@@ -149,14 +149,14 @@ private:
             font.setPixelSize(fontHeight);
             p.setFont(font);
             p.setPen(QColor(139, 0, 0));
-            p.drawText(QRect(60, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+            p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
         }
         p.end();
 
         return pixmap.scaledToWidth(width(), Qt::SmoothTransformation);
     }
 
-    void flipSkeleton(QPaintEvent *event) {
+    void flipSkeleton(QPaintEvent *event) override {
 
         if (m_whitestrip==0) {
             qDebug() << "draw first image";
