@@ -27,7 +27,7 @@ public:
         Rotate
     };
 
-    Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, int period, QWidget *parent);
+    Digits(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent);
     ~Digits();
 
     int transition() const;
@@ -99,7 +99,7 @@ class Hour : public Digits {
 public:
 
     // 子类带参构造函数，显式调用父类构造函数
-    Hour(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, int period, QWidget *parent) : Digits(size, fontdesc, pattern, canvas, frame, digital, daylight, period, parent) {
+    Hour(const QSize &size, const QString &fontdesc, const QString &pattern, QRgb &canvas, QRgb &frame, QRgb &digital, QRgb &daylight, QWidget *parent) : Digits(size, fontdesc, pattern, canvas, frame, digital, daylight, parent) {
     }
 private:
 
