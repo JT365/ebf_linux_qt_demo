@@ -71,6 +71,7 @@
         {
             m_number = qBound(0, n, 99);
             preparePixmap();
+            m_shadowindex = -1;
             update();
         }
     }
@@ -78,26 +79,25 @@
     // 切换到下一状态.
     void Digits::flipTo(int n)
     {
-#if 0
-        if (m_animator.state() == QTimeLine::Running) {
-            qDebug() << "animation not finish yet" << n;
-            return;
-        }
-#endif
+
         if (m_number != n)
         {
+            qDebug() << "animation start" << m_number << n;
             m_number = qBound(0, n, 99);
             m_lastPixmap = m_pixmap;
+            m_shadowindex = 0;
             preparePixmap();
-            if ((n == 0) && (m_transition==Flip)) {
-                m_shadowindex = -1;
-                repaint();
-                return;
-            }
 
-            m_animator.stop();
-            m_shadowindex = -1;
-            m_animator.start();
+            if (m_transition==Flip) {
+                m_currentrect=QRect(rect().x(), rect().y(), rect().width(), rect().height()/2+1);
+                update(m_currentrect);
+            }
+            else {
+                update();
+            }
+        }
+        else {
+            emit signalShiftLeft();
         }
     }
 
@@ -203,7 +203,7 @@
         p.setClipRect(m_fr);
         //sets the clip region to the given rectangle using the given clip operation
  
-        int y = height() * m_animator.currentFrame() / 10;
+        int y = height() * m_shadowindex / 10;
         p.drawPixmap(0, y, m_lastPixmap);
         //Draw last-time state pixmap from 0 to height()(Y Coordinate)  in 0.6 second
  
@@ -221,20 +221,25 @@
         int w = width();
         int hw = width() / 2;
         int hh = height() / 2;
- 
-        // behind is the new pixmap
-        QRect fr = m_fr;
 
         int index = m_shadowindex;
         if (index <= 5)
         {
+            // redraw lower half when there is first time update
+            if (m_whitestrip==0)  {
+
+                    qDebug() << "first rotate";
+                    m_whitestrip = 1;
+
+                    p.fillRect(QRect(rect().x(), hh, w, hh+1), canvas_col);
+                    p.drawPixmap(0, 0, m_lastPixmap);
+            }
+
             // draw upper half image
             p.fillRect(QRect(rect().x(), rect().y(), w, hh+1), canvas_col);
-//            p.setClipRect(0, 0, width(), hh*(index+1)/6);
-//            drawFrame(&p, m_fr);
-            if (index==5)
-                p.drawPixmap(0, 0, m_pixmap);
-            else if (index<5) {
+            p.setClipRect(0, 0, w, hh*(index+1)/6);
+            p.drawPixmap(0, 0, m_pixmap);
+            if (index<5) {
                 p.setClipRect(0, 0, w, hh);
 
                 // the top part of the old pixmap is flipping
@@ -267,9 +272,11 @@
             }
             else {
 
+                p.setClipRect(0, hh, width(), hh);
+                p.fillRect(QRect(rect().x(), rect().y()+hh, w, hh+1), canvas_col);
+                p.setClipRect(0, hh*(index-5)/6, w, hh);
+                p.drawPixmap(0, -hh, m_lastPixmap);
 
-            p.setClipRect(0, hh, width(), hh);
-            p.fillRect(QRect(rect().x(), rect().y()+hh, w, hh+1), canvas_col);
             if (index<10) {
                 p.setClipRect(0, hh*(index-1)/5, w, hh*(11-index)/6);
 //                drawFrame(&p, m_fr);
@@ -289,12 +296,12 @@
                 p.resetTransform();
             }
             else {
+                // m_shadowindex == 10
                 p.setClipRect(0, hh, w, hh);
 //                drawFrame(&p, m_fr);
 
                 // the bottom part is still the old pixmap
                 p.drawPixmap(0, 0, m_pixmap);
-                m_shadowindex = -1;
             }
             }
         }
@@ -398,10 +405,10 @@
         drawFrame(&p, m_fr);
         p.setClipRect(m_fr);
  
-        int angle1 = -180 * m_animator.currentFrame() / 10;
-        int angle2 = 180 - 180 * m_animator.currentFrame() / 10;
-        int angle = (m_animator.currentFrame() <= 5) ? angle1 : angle2;
-        QPixmap pix = (m_animator.currentFrame() <= 5) ? m_lastPixmap : m_pixmap;
+        int angle1 = -180 * m_shadowindex / 10;
+        int angle2 = 180 - 180 * m_shadowindex / 10;
+        int angle = (m_shadowindex <= 5) ? angle1 : angle2;
+        QPixmap pix = (m_shadowindex <= 5) ? m_lastPixmap : m_pixmap;
  
         QTransform transform;
         transform.translate(width() / 2, height() / 2);
@@ -415,14 +422,14 @@
     void Digits::flipSkeleton(QPaintEvent *event)
     {
 
+#if 0
         if (m_whitestrip==0) {
             qDebug() << "first rotate";
             m_whitestrip = 1;
             paintStatic();
         }
-        else if (m_number >= DIGITS_BUFFER_NUM) {
-            return paintFlip(event);
-        }
+#endif
+        return paintFlip(event);
 
         QPainter p(this);
         p.setRenderHint(QPainter::SmoothPixmapTransform, true);
@@ -498,7 +505,7 @@
         {
             if (m_transition == Slide) {
                 m_shadowindex = m_animator.currentFrame();
-                repaint();
+                update();
             }
             else if (m_transition == Flip) {
                 int hh = height() / 2;
@@ -509,11 +516,11 @@
                 else {
                     m_currentrect=QRect(rect().x(), rect().y()+hh-1, rect().width(), hh+1);
                 }
-                repaint(m_currentrect);
+                update(m_currentrect);
             }
             else if (m_transition == Rotate) {
                 m_shadowindex = m_animator.currentFrame();
-                repaint();
+                update();
             }
         }
         else {
@@ -528,13 +535,43 @@
 
         if (m_shadowindex >= 0 )
         {
-            if (m_transition == Slide)
+            if (m_transition == Slide) {
                 paintSlide();
-            else if (m_transition == Flip) {
-                flipSkeleton(event);
+                if (++m_shadowindex>10) {
+                    m_shadowindex = -1;
+                    emit signalShiftLeft();
+                    return;
+                }
+
+                update();
             }
-            else if (m_transition == Rotate)
+            else if (m_transition == Flip) {
+                paintFlip(event);
+                if (++m_shadowindex>10) {
+                    m_shadowindex = -1;
+                    emit signalShiftLeft();
+                    return;
+                }
+
+                if (m_shadowindex<=5) {
+                    m_currentrect=QRect(rect().x(), rect().y(), rect().width(), rect().height()/2+1);
+                }
+                else {
+                    m_currentrect=QRect(rect().x(), rect().y()+rect().height()/2-1, rect().width(), rect().height()/2+1);
+                }
+
+                update(m_currentrect);
+            }
+            else if (m_transition == Rotate) {
                 paintRotate();
+                if (++m_shadowindex>10) {
+                    m_shadowindex = -1;
+                    emit signalShiftLeft();
+                    return;
+                }
+
+                update();
+            }
         }
         else
         {
@@ -567,9 +604,6 @@
             if ((time_format == "%R") || (time_format == "%H:%M")) {
                 m_hour = new Hour(QSize(w/2, h), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
                 m_minute = new Digits(QSize(w/2, h), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
-                if (pattern=="flip") {
-                    initPixMan(QSize(w/2, h/2));
-                }
 
                 mc_hour = new QGraphicsScene();
                 mc_minute = new QGraphicsScene();
@@ -600,9 +634,6 @@
 
                 m_minute = new Digits(QSize(w/3, h), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
                 m_second = new Digits(QSize(w/3, h), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
-                if (pattern=="flip") {
-                    initPixMan(QSize(w/3, h/2));
-                }
 
                 mc_hour = new QGraphicsScene();
                 mc_minute = new QGraphicsScene();
@@ -644,8 +675,6 @@
             if ((time_format == "%R") || (time_format == "%H:%M")) {
                 m_hour = new Digits(QSize(w, h/2), fontdesc, pattern, canvas, frame, digital, daylight,  this);
                 m_minute = new Digits(QSize(w, h/2), fontdesc, pattern, canvas, frame, digital, daylight,  this);
-
-
             }
             else if ((time_format == "%r")) {
                 m_hour = new Hour(QSize(w/3, h), fontdesc, pattern, canvas, frame, digital, daylight,  nullptr);
@@ -659,24 +688,39 @@
                 m_hour = new Digits(QSize(w, h/3), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
                 m_minute = new Digits(QSize(w, h/3), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
                 m_second = new Digits(QSize(w, h/3), fontdesc, pattern, canvas, frame, digital, daylight, nullptr);
-
-
             }
         }
 
-        // 一秒刷新一次.
-        connect(&m_timer, &QTimer::timeout, [this]{
-            this->updateTime();
-        });
-        m_timer.start(1000);
- 
+        // daisy chain connect
+        if (m_second) {
+            connect(m_second, SIGNAL(signalShiftLeft()), this, SLOT(shiftMinute()));
+        }
+        connect(m_minute, SIGNAL(signalShiftLeft()), this, SLOT(shiftHour()));
+        connect(m_hour, SIGNAL(signalShiftLeft()), this, SLOT(shiftRound()));
+
         QTime t = QTime::currentTime();
         m_hour->setNumber(t.hour());
         m_minute->setNumber(t.minute());
-        if (m_second)
+        if (m_second) {
              m_second->setNumber(t.second());
-//        updateTime();
- 
+        }
+
+        QTimer::singleShot(1000, this, SLOT(updateTime()));
+    }
+
+    void DigiFlip::shiftMinute()
+    {
+        m_minute->flipTo(m_t.minute());
+    }
+
+    void DigiFlip::shiftHour()
+    {
+        m_hour->flipTo(m_t.hour());
+    }
+
+    void DigiFlip::shiftRound()
+    {
+        QTimer::singleShot(300, this, SLOT(updateTime()));
     }
 
     DigiFlip::~DigiFlip()
@@ -685,7 +729,7 @@
             m_timer.stop();
         }
 
-        deinitPixMan();
+        // should release some scene objects here??
     }
 
     // init pixMan heap.
@@ -729,11 +773,12 @@
     // 刷新时间.
     void DigiFlip::updateTime()
     {
-        QTime t = QTime::currentTime();
-        m_hour->flipTo(t.hour());
-        m_minute->flipTo(t.minute());
+        m_t = QTime::currentTime();
+
         if (m_second)
-            m_second->flipTo(t.second());
+            m_second->flipTo(m_t.second());
+        else
+            m_minute->flipTo(m_t.minute());
     }
 
     void DigiFlip::resizeEvent(QResizeEvent* e)

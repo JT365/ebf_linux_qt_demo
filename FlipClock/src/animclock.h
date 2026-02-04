@@ -38,6 +38,9 @@ public:
     // 切换到下一状态.
     void flipTo(int n);
 
+signals:
+    void signalShiftLeft(); // 定义信号
+
 private:
     // 绘制数字背景.
     void drawFrame(QPainter *p, const QRect &rect);
@@ -108,7 +111,10 @@ private:
         int scaleFactor = 2;
 
         QString prefix;
-        if (n>13) {
+        if (n==12) {
+            prefix="PM";
+        }
+        else if (n>12) {
             prefix="PM";
             n=n-12;
         }
@@ -140,33 +146,30 @@ private:
 
             font.setPixelSize(fontHeight);
             p.setFont(font);
-            p.setPen(QColor(139, 0, 0));
-            p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+            p.setPen(QColor(day_col));
+            if (prefix=="PM")
+                p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+            else
+                p.drawText(QRect(pixmap.rect().width()/5, 0, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+
         }
         else {
             fontHeight = scaleFactor * 0.07 * rect.height();
 
             font.setPixelSize(fontHeight);
             p.setFont(font);
-            p.setPen(QColor(139, 0, 0));
-            p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+            p.setPen(QColor(day_col));
+            if (prefix=="PM")
+                p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+            else
+                p.drawText(QRect(pixmap.rect().width()/5, 0, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+
         }
         p.end();
 
         return pixmap.scaledToWidth(width(), Qt::SmoothTransformation);
     }
 
-    void flipSkeleton(QPaintEvent *event) override {
-
-        if (m_whitestrip==0) {
-            qDebug() << "draw first image";
-            m_whitestrip = 1;
-            paintStatic();
-        }
-        else {
-            return paintFlip(event);
-        }
-    }
 };
 
 struct pixMan {
@@ -187,7 +190,11 @@ public:
 
     static void initPixMan(const QSize &size);
     static void deinitPixMan();
-private:
+
+public slots:
+    void shiftMinute();
+    void shiftHour();
+    void shiftRound();
     // 刷新时间.
     void updateTime();
 
@@ -196,6 +203,7 @@ protected:
 
 private:
     QTimer m_timer;
+    QTime m_t;
     Digits *m_hour;
     Digits *m_minute;
     Digits *m_second;

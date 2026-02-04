@@ -61,11 +61,7 @@ FlipClock::~FlipClock()
         m_timerShow->stop();
     }
 
-    // release memory whenever flipclock exit
-    if (m_animclock!=NULL) {
-        delete m_animclock;
-        m_animclock = NULL;
-    }
+    qDebug() << "exit flipclock";
 }
 
 void FlipClock::LoadDigiFlip()
@@ -89,18 +85,19 @@ void FlipClock::LoadDigiFlip()
     }
 
     pattern = settings.value("pattern", "flip").toString();
-    format = settings.value("time-format", "%T").toString();
+    format = settings.value("time-format", "%r").toString();
     font = settings.value("font-desc", "Helvetica").toString();
     theme = settings.value("theme", "basic").toString();
 
     canvas = (QRgb)settings.value("canvas-color", "0xFF000000").toString().toUInt(&ok, 16);
     frame = (QRgb)settings.value("frame-color", "0xFF101010").toString().toUInt(&ok, 16);
     digital = (QRgb)settings.value("digital-color", "0xFFFFFFFF").toString().toUInt(&ok, 16);
-    daylight = (QRgb)settings.value("daylight-color", "0xFFFF0000").toString().toUInt(&ok, 16);
+    daylight = (QRgb)settings.value("daylight-color", "0xFF8B0000").toString().toUInt(&ok, 16);
     qDebug() << "FlipClock init" << pattern << format << font << theme << canvas << frame << digital << daylight;
 
     temp = new DigiFlip(AppConfig::GetDesktopSize(), format, font, pattern, theme, canvas, frame, digital, daylight, this);
     if (m_animclock!=NULL) {
+        qDebug() << "init a new session";
         temp->stackUnder(m_titleBar);
         delete m_animclock;
     }
