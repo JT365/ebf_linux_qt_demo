@@ -154,6 +154,8 @@
             QPainter p;
             p.begin(&m_pixmap);
 
+            p.fillRect(rect(), QColor(canvas_col));
+
             // move drawFrame here
             drawFrame(&p, m_fr);
             p.drawPixmap(0, 0, drawDigits(m_number, rect()));
@@ -585,7 +587,6 @@
         : QWidget(parent)
     {
         time_format = timeformat;
-        _theme = theme;
 
         // 设置窗口背景
         setAutoFillBackground(true);
@@ -593,6 +594,14 @@
         QPalette pal = palette();
         pal.setColor(QPalette::Window, QColor(canvas));
         setPalette(pal);
+
+        rotation = 0;
+        if (theme=="clockwise") {
+            rotation = 90;
+        }
+        else if (theme=="counterclockwise") {
+            rotation = 270;
+        }
 
         int w = size.width();
         int h = size.height();
@@ -617,11 +626,11 @@
                 mg_hour->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_hour->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_hour->setStyleSheet("padding:0px;border:0px");
-                mg_hour->rotate(0);
+                mg_hour->rotate(rotation);
                 mg_minute->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_minute->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_minute->setStyleSheet("padding:0px;border:0px");
-                mg_minute->rotate(0);
+                mg_minute->rotate(rotation);
 
             }
             else {
@@ -651,21 +660,21 @@
 
 //                mg_hour->setFixedHeight(size.height());
 
-                mg_hour->rotate(0);
+                mg_hour->rotate(rotation);
                 mg_minute->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_minute->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_minute->setStyleSheet("padding:0px;border:0px");
 //                mg_minute->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 //                mg_minute->setFixedHeight(size.height());
 
-                mg_minute->rotate(0);
+                mg_minute->rotate(rotation);
                 mg_second->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_second->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 mg_second->setStyleSheet("padding:0px;border:0px");
 //                mg_second->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 //                mg_second->setFixedHeight(size.height());
 
-                mg_second->rotate(0);
+                mg_second->rotate(rotation);
             }
 
         }
@@ -786,57 +795,86 @@
         int digitsWidth, digitsHeight;
         int x, y;
 
+        qDebug() << "DigiFlip resize event" << this->width() << this->height();
         if (width() > height()) {
             if ((time_format == "%R") || (time_format == "%H:%M")) {
                 digitsWidth = width() / 2;
                 digitsHeight = digitsWidth * 1.2;
 
                 y = (height() - digitsHeight) / 2;
-                m_hour->resize(digitsWidth, height());
+                mg_hour->resize(digitsWidth, height());
+                mg_minute->resize(digitsWidth, height());
+
+                if (rotation==90) {
+                    m_hour->resize(height(), digitsWidth);
+                    m_minute->resize(height(), digitsWidth);
+                    mg_hour->move(width() / 2, 0);
+                    mg_minute->move(0, 0);
+
+                }
+                else if(rotation==270) {
+                    m_hour->resize(height(), digitsWidth);
+                    m_minute->resize(height(), digitsWidth);
+                    mg_hour->move(0, 0);
+                    mg_minute->move(width() / 2, 0);
+                }
+                else {
+                    m_hour->resize(digitsWidth, height());
+                    m_minute->resize(digitsWidth, height());
+                    mg_hour->move(0, 0);
+                    mg_minute->move(width() / 2, 0);
+                }
 
                 mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_hour->resize(digitsWidth, height());
-                mg_hour->move(0, 0);
-                mg_hour->show();
-
-                m_minute->resize(digitsWidth, height());
                 mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_minute->resize(digitsWidth, height());
-                mg_minute->move(width() / 2, 0);
+                mg_hour->show();
                 mg_minute->show();
-
             }
             else {
                 digitsWidth = width() / 3;
                 digitsHeight = digitsWidth * 1.2;
 
                 y = (height() - digitsHeight) / 2;
-                m_hour->resize(digitsWidth, height());
+
+                mg_hour->resize(digitsWidth, height());
+                mg_minute->resize(digitsWidth, height());
+                mg_second->resize(digitsWidth, height());
+
+                if (rotation==90) {
+                    m_hour->resize(height(), digitsWidth);
+                    m_minute->resize(height(), digitsWidth);
+                    m_second->resize(height(), digitsWidth);
+                    mg_hour->move(width() * 2 / 3, 0);
+                    mg_minute->move(width() / 3, 0);
+                    mg_second->move(0, 0);
+                }
+                else if (rotation==270) {
+                    m_hour->resize(height(), digitsWidth);
+                    m_minute->resize(height(), digitsWidth);
+                    m_second->resize(height(), digitsWidth);
+                    mg_hour->move(0, 0);
+                    mg_minute->move(width() / 3, 0);
+                    mg_second->move(width() * 2 / 3, 0);
+
+                }
+                else {
+                    m_hour->resize(digitsWidth, height());
+                    m_minute->resize(digitsWidth, height());
+                    m_second->resize(digitsWidth, height());
+
+                    mg_hour->move(0, 0);
+                    mg_minute->move(width() / 3, 0);
+                    mg_second->move(width() * 2 / 3, 0);
+                }
 
                 mc_hour->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_hour->resize(digitsWidth, height());
-                mg_hour->move(0, 0);
-//                mg_hour->setFixedHeight(height());
-                mg_hour->show();
-//                m_hour->move(0, 0);
-//                m_hour->show();
-                m_minute->resize(digitsWidth, height());
                 mc_minute->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_minute->resize(digitsWidth, height());
-                mg_minute->move(width() / 3, 0);
-//                mg_minute->setFixedHeight(height());
-                mg_minute->show();
-//                m_minute->move(width() / 3, 0);
-//                m_minute->show();
-
-                m_second->resize(digitsWidth, height());
                 mc_second->setSceneRect(mc_hour->itemsBoundingRect());
-                mg_second->resize(digitsWidth, height());
-                mg_second->move(width() * 2 / 3, 0);
-//                mg_second->setFixedHeight(height());
+
+                mg_hour->show();
+                mg_minute->show();
                 mg_second->show();
-//                m_second->move(width() * 2 / 3, 0);
-//                m_second->show();
+                qDebug() << "size" << mg_hour->width() << mg_hour->height();
             }
         }
         else {

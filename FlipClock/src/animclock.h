@@ -214,8 +214,7 @@ private:
     QGraphicsView *mg_minute;
     QGraphicsView *mg_second;
     QString time_format;
-    QString _theme;
-    QRgb canvas_col;
+    int rotation;
 };
 
 #endif

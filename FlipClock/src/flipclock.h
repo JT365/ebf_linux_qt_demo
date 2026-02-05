@@ -23,7 +23,7 @@ class FlipClock : public QtAnimationWidget
     Q_OBJECT
 
 public:
-    FlipClock(QWidget *parent = 0);
+    FlipClock(const QSize &size, QWidget *parent = 0);
     ~FlipClock();
 
     typedef enum {BtnHome, BtnBack, BtnAdd, BtnSetting} ToolBtn;
@@ -43,6 +43,7 @@ private:
     QtPixmapButton      *m_btnBack;
     QtPixmapButton      *m_btnSetting;
 
+    QSize console;
     QString pattern;
     QString format;
     QString font;
