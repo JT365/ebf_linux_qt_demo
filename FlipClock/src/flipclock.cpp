@@ -22,7 +22,7 @@
 #include <QTimer>
 #include <QDebug>
 
-FlipClock::FlipClock(const QSize &size, QWidget *parent) : QtAnimationWidget(parent)
+FlipClock::FlipClock(const QRect &rect, QWidget *parent) : QtAnimationWidget(parent)
 {
     QFileInfo fi;
 
@@ -31,7 +31,7 @@ FlipClock::FlipClock(const QSize &size, QWidget *parent) : QtAnimationWidget(par
         m_strDirPath = qApp->applicationDirPath() + "/flipclock/animation.ini";
     }
 
-    console = size;
+    console = rect;
     m_animclock = NULL;
     LoadDigiFlip();
 
@@ -111,9 +111,9 @@ void FlipClock::ShowToolBar()
 {
 //    m_bToolBarShow = !m_bToolBarShow;
     if (m_bToolBarShow) {
-        m_titleBar->SetAnimation(QPoint((this->width()-console.width())/2, -m_titleBar->height()), QPoint((this->width()-console.width())/2, 0));
+        m_titleBar->SetAnimation(QPoint(console.x(), -m_titleBar->height()), QPoint(console.x(), 0));
     } else {
-        m_titleBar->SetAnimation(QPoint((this->width()-console.width())/2, 0), QPoint((this->width()-console.width())/2, -m_titleBar->height()));
+        m_titleBar->SetAnimation(QPoint(console.x(), 0), QPoint(console.x(), -m_titleBar->height()));
     }
 
 //    this->setCursor(m_bToolBarShow ? Qt::ArrowCursor : Qt::BlankCursor);
@@ -139,7 +139,12 @@ void FlipClock::SltMenuClicked()
     fi = QFileInfo(m_strDirPath);
     m_fileDialog->setSaveFileMode(false);
     m_fileDialog->setRootPath(fi.absolutePath());
-    m_fileDialog->StartAnimation(QPoint(console.width()-(this->width()-console.width())/2, -this->height()), QPoint((this->width()-console.width())/2, 0), 200, true);
+
+    if (this->rect().width()>console.width())
+        m_fileDialog->StartAnimation(QPoint(console.x(), -this->height()), QPoint(console.x(), 0), 100, true);
+    else
+        m_fileDialog->StartAnimation(QPoint(this->width(), -this->height()), QPoint(0, 0), 200, true);
+
 }
 
 void FlipClock::SltFileSelected(const QString &fileName)
@@ -155,7 +160,10 @@ void FlipClock::SltFileSelected(const QString &fileName)
 
 void FlipClock::SltFileDialogClose()
 {
-    m_fileDialog->StartAnimation(QPoint((this->width()-console.width())/2, 0), QPoint(console.width()+(this->width()-console.width())/2, -this->height()), 200, false);
+    if (this->rect().width()>console.width())
+        m_fileDialog->StartAnimation(QPoint(console.x(), 0), QPoint(console.x(), -this->height()), 100, false);
+    else
+        m_fileDialog->StartAnimation(QPoint(0, 0), QPoint(this->width(), -this->height()), 200, false);
 }
 
 void FlipClock::resizeEvent(QResizeEvent *e)
@@ -165,12 +173,12 @@ void FlipClock::resizeEvent(QResizeEvent *e)
 
     m_animclock->resize(this->size());
 
-    m_fileDialog->resize(console);
+    m_fileDialog->resize(console.size());
 //    m_scaleX = (this->width() * 1.0) / m_nBaseWidth;
 //    m_scaleY = (this->height() * 1.0) / m_nBaseHeight;
 
     m_titleBar->resize(console.width(), 50 * m_scaleY);
-    m_titleBar->move((this->width()-console.width())/2, -m_titleBar->height());
+    m_titleBar->move(console.x(), -m_titleBar->height());
 
     setGeometry(0, 0, this->width(), this->height());
 
