@@ -22,11 +22,12 @@
 #include <QTimer>
 #include <QDebug>
 
-Fish::Fish(QWidget *parent) : QtAnimationWidget(parent)
+Fish::Fish(const QRect &rect, QWidget *parent) : QtAnimationWidget(parent)
 {
     setAttribute(Qt::WA_AcceptTouchEvents);
     grabGesture(Qt::TapAndHoldGesture);
 
+    console = rect;
     m_strDirPath = AppConfig::ReadSetting("Fish", "location", "/").toString();
     LoadBackground();
 
@@ -68,9 +69,9 @@ void Fish::ShowToolBar()
 {
 //    m_bToolBarShow = !m_bToolBarShow;
     if (m_bToolBarShow) {
-        m_titleBar->SetAnimation(QPoint(0, -m_titleBar->height()), QPoint(0, 0));
+        m_titleBar->SetAnimation(QPoint(console.x(), -m_titleBar->height()), QPoint(console.x(), 0));
     } else {
-        m_titleBar->SetAnimation(QPoint(0, 0), QPoint(0, -m_titleBar->height()));
+        m_titleBar->SetAnimation(QPoint(console.x(), 0), QPoint(console.x(), -m_titleBar->height()));
     }
 
     this->setCursor(m_bToolBarShow ? Qt::ArrowCursor : Qt::BlankCursor);
@@ -96,7 +97,11 @@ void Fish::SltMenuClicked()
     fi = QFileInfo(m_strDirPath);
     m_dirDialog->setSaveFileMode(false);
     m_dirDialog->setRootPath(fi.absolutePath());
-    m_dirDialog->StartAnimation(QPoint(this->width(), -this->height()), QPoint(0, 0), 200, true);
+    if (this->rect().width()>console.width())
+        m_dirDialog->StartAnimation(QPoint(console.x(), -this->height()), QPoint(console.x(), 0), 100, true);
+    else
+        m_dirDialog->StartAnimation(QPoint(this->width(), -this->height()), QPoint(0, 0), 200, true);
+
 }
 
 void Fish::SltFileSelected(const QString &fileName)
@@ -110,7 +115,11 @@ void Fish::SltFileSelected(const QString &fileName)
 
 void Fish::SltFileDialogClose()
 {
-    m_dirDialog->StartAnimation(QPoint(0, 0), QPoint(this->width(), -this->height()), 200, false);
+    if (this->rect().width()>console.width())
+        m_dirDialog->StartAnimation(QPoint(console.x(), 0), QPoint(console.x(), -this->height()), 100, false);
+    else
+        m_dirDialog->StartAnimation(QPoint(0, 0), QPoint(this->width(), -this->height()), 200, false);
+
 }
 
 
@@ -135,10 +144,10 @@ void Fish::resizeEvent(QResizeEvent *e)
 {
     SetScaleValue();
 
-    m_titleBar->resize(this->width(), 50 * m_scaleY);
+    m_titleBar->resize(console.width(), 50 * m_scaleY);
     m_titleBar->move(0, -m_titleBar->height());
 
-    m_dirDialog->resize(this->size());
+    m_dirDialog->resize(console.size());
     setGeometry(0, 0, this->width(), this->height());
 
     QWidget::resizeEvent(e);

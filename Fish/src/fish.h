@@ -25,7 +25,7 @@ class Fish : public QtAnimationWidget
     Q_OBJECT
 
 public:
-    Fish(QWidget *parent = 0);
+    Fish(const QRect &rect, QWidget *parent = 0);
     ~Fish();
 
     typedef enum {BtnHome, BtnBack, BtnAdd, BtnSetting} ToolBtn;
@@ -34,6 +34,7 @@ private:
     QString             m_strDirPath;
 
     FishTitleBarWidget  *m_titleBar;
+    QRect console;
 
     // 停留自动关闭
     QTimer     *m_timerShow;
