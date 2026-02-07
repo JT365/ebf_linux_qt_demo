@@ -126,7 +126,12 @@
  
         QFont font;
         font.setFamily(font_desc);
-        int fontHeight = scaleFactor * 0.55 * rect.height();
+        int fontHeight;
+        if (rect.width()>rect.height())
+            fontHeight = scaleFactor * 0.7 * rect.height();
+        else
+            fontHeight = scaleFactor * 0.7 * rect.width();
+
         font.setPixelSize(fontHeight);
         font.setBold(true);
  

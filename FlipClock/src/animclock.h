@@ -126,7 +126,12 @@ private:
 
         QFont font;
         font.setFamily(font_desc);
-        int fontHeight = scaleFactor * 0.55 * rect.height();
+        int fontHeight;
+        if (rect.width()>rect.height())
+            fontHeight = scaleFactor * 0.7 * rect.height();
+        else
+            fontHeight = scaleFactor * 0.7 * rect.width();
+
         font.setPixelSize(fontHeight);
         font.setBold(true);
 
@@ -148,9 +153,9 @@ private:
             p.setFont(font);
             p.setPen(QColor(day_col));
             if (prefix=="PM")
-                p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+                p.drawText(QRect(pixmap.rect().width()/6, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
             else
-                p.drawText(QRect(pixmap.rect().width()/5, 0, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+                p.drawText(QRect(pixmap.rect().width()/6, 0, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
 
         }
         else {
@@ -160,9 +165,9 @@ private:
             p.setFont(font);
             p.setPen(QColor(day_col));
             if (prefix=="PM")
-                p.drawText(QRect(pixmap.rect().width()/5, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+                p.drawText(QRect(pixmap.rect().width()/6, pixmap.height()/2, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
             else
-                p.drawText(QRect(pixmap.rect().width()/5, 0, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
+                p.drawText(QRect(pixmap.rect().width()/6, 0, pixmap.rect().width()/2, pixmap.height()/2), Qt::AlignVCenter | Qt::AlignLeft, prefix);
 
         }
         p.end();
