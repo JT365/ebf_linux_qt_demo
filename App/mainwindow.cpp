@@ -264,12 +264,12 @@ void MainWindow::SltCurrentAppChanged(int index)
         break;
     case 26: {
     
-        m_widgetWorkSpace = new Fish(this);
+        m_widgetWorkSpace = new Fish(this->geometry(), (QWidget*)this->parent());
 }
         break;
     case 27: {
    
-        m_widgetWorkSpace = new FlipClock((QWidget*)this->parent());
+        m_widgetWorkSpace = new FlipClock(this->geometry(), (QWidget*)this->parent());
 }
         break;
     default:
