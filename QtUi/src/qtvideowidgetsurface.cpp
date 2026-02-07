@@ -132,8 +132,14 @@ void QtVideoWidgetSurface::paint(QPainter *painter)
                     currentFrame.bytesPerLine(),
                     imageFormat);
 
-        painter->drawImage(targetRect, image, sourceRect);
+        // 等比例缩放图片，Qt::KeepAspectRatio 保证比例，Qt::SmoothTransformation 平滑处理
+        QImage scaledImg = image.scaled(targetRect.width(), targetRect.height(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
 
+        // 计算居中绘制的坐标
+        int x = (targetRect.width() - scaledImg.width()) / 2;
+        int y = (targetRect.height() - scaledImg.height()) / 2;
+
+        painter->drawImage(x, y, scaledImg);
         painter->setTransform(oldTransform);
 
         currentFrame.unmap();
