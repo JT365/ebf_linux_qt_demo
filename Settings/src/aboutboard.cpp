@@ -73,8 +73,20 @@ void AboutBoard::InitBoardInfo()
         m_strPlatform = "NXP i.mx6ul";
     }
 
-    if (os==20) {
+    if (os==2) {
+        m_strModel = "BeadaPanel 6";
+    }
+    else if (os==20) {
         m_strModel = "BeadaPanel 5S";
+    }
+    else if (os==21) {
+        m_strModel = "BeadaPanel 8";
+    }
+    else if (os==24) {
+        m_strModel = "BeadaPanel Y";
+    }
+    else {
+        m_strModel = "BeadaPanel 5";
     }
 
     // nand容量读取
