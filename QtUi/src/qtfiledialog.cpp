@@ -117,6 +117,7 @@ void QtFileDialog::InitWidget()
     m_listView = new QtPressMoveListView(this);
     m_listView->SetIconMode();
     m_listView->setDragDropMode(QListView::NoDragDrop);
+    m_listView->setStyleSheet("QListView { font-size: 16pt; }");
 
     QHBoxLayout *horLayoutLineEdit = new QHBoxLayout();
     horLayoutLineEdit->setContentsMargins(10, 8, 10, 8);

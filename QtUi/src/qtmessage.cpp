@@ -96,7 +96,7 @@ QtMessage::QtMessage(QWidget *parent) : QDialog(parent)
 
     frame = new MyFrame(this);
     frame->setText("提示","没有检测到温湿度传感器，请连接检查","确认","取消");
-    frame->setStyleSheet("background-color:#f2f2f2;border-radius:5px;");
+    frame->setStyleSheet("background-color:#f2f2f2;border-radius:5px;font-size: 16px;");
     frame->show();
 }
 //QtMessage::QtMessage(QWidget *parent,QString title,QString msg,QString accept,QString reject) : QDialog(parent)
