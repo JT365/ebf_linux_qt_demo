@@ -74,7 +74,7 @@ void Fish::ShowToolBar()
         m_titleBar->SetAnimation(QPoint(console.x(), 0), QPoint(console.x(), -m_titleBar->height()));
     }
 
-    this->setCursor(m_bToolBarShow ? Qt::ArrowCursor : Qt::BlankCursor);
+//    this->setCursor(m_bToolBarShow ? Qt::ArrowCursor : Qt::BlankCursor);
 }
 
 void Fish::SltAutoCloseToolBar()
@@ -143,6 +143,8 @@ void Fish::LoadBackground()
 void Fish::resizeEvent(QResizeEvent *e)
 {
     SetScaleValue();
+
+    m_magicPool->resize(this->size());
 
     m_titleBar->resize(console.width(), 50 * m_scaleY);
     m_titleBar->move(0, -m_titleBar->height());

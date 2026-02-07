@@ -17,7 +17,7 @@ MagicPool::MagicPool(QWidget *parent)
     this->move_timer = new QTimer(this);
     this->move_timer->setInterval(20);
     connect(this->move_timer, &QTimer::timeout, this, &MagicPool::slotUpdateMove);
-    this->setFixedSize(854, 480);
+//    this->setFixedSize(this->size());
     this->fish = new MagicFish(this);
     this->fish->setFixedSize(50, 50);
 }
