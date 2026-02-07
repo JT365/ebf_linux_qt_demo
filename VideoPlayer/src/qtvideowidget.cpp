@@ -22,8 +22,10 @@
 #include <QApplication>
 
 //////////////////////////////////////////////////////////////////////////////////////
-QtVideoWidget::QtVideoWidget(QWidget *parent) : QtWidgetBase(parent)
+QtVideoWidget::QtVideoWidget(const QRect &rect, QWidget *parent) : QtWidgetBase(parent)
 {
+    console = rect;
+
     m_urlMedia = QUrl();
     m_bToolBarShow = false;
 
@@ -101,11 +103,11 @@ void QtVideoWidget::ShowToolBar()
     m_volumeSlider->setVisible(false);
     m_bToolBarShow = !m_bToolBarShow;
     if (m_bToolBarShow) {
-        m_titleBar->SetAnimation(QPoint(0, -m_titleBar->height()), QPoint(0, 0));
-        m_playBar->SetAnimation(QPoint(0, this->height()), QPoint(0, this->height() - m_playBar->height()));
+        m_titleBar->SetAnimation(QPoint(console.x(), -m_titleBar->height()), QPoint(console.x(), 0));
+        m_playBar->SetAnimation(QPoint(console.x(), this->height()), QPoint(console.x(), this->height() - m_playBar->height()));
     } else {
-        m_titleBar->SetAnimation(QPoint(0, 0), QPoint(0, -m_titleBar->height()));
-        m_playBar->SetAnimation(QPoint(0, this->height() - m_playBar->height()), QPoint(0, this->height()));
+        m_titleBar->SetAnimation(QPoint(console.x(), 0), QPoint(console.x(), -m_titleBar->height()));
+        m_playBar->SetAnimation(QPoint(console.x(), this->height() - m_playBar->height()), QPoint(console.x(), this->height()));
     }
 
     this->setCursor(m_bToolBarShow ? Qt::ArrowCursor : Qt::BlankCursor);
@@ -171,17 +173,19 @@ void QtVideoWidget::SltChangeVolume()
 
 void QtVideoWidget::resizeEvent(QResizeEvent *event)
 {
+    console = QRect((this->width()-console.width())/2, 0, console.width(), console.height());
+
     SetScaleValue();
     surface->updateVideoRect();
 
-    m_titleBar->resize(this->width(), 50 * m_scaleY);
-    m_titleBar->move(0, -m_titleBar->height());
+    m_titleBar->resize(console.width(), 50 * m_scaleY);
+    m_titleBar->move((this->width()-console.width())/2, -m_titleBar->height());
 
-    m_playBar->resize(this->width(), 102 * m_scaleY);
-    m_playBar->move(0, this->height()  + m_playBar->height());
+    m_playBar->resize(console.width(), 102 * m_scaleY);
+    m_playBar->move((this->width()-console.width())/2, this->height()  + m_playBar->height());
 
     m_playList->resize(405 * m_scaleX, 328 * m_scaleY);
-    m_playList->move(this->width() - m_playList->width() + 5, m_titleBar->height() + 2);
+    m_playList->move(console.x()+console.width() - m_playList->width() + 5, m_titleBar->height() + 2);
 
     m_volumeSlider->resize(36 * m_scaleX, 136 * m_scaleY);
     int nW = 4 * m_scaleX;

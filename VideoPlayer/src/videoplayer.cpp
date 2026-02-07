@@ -25,6 +25,8 @@
 
 VideoPlayer::VideoPlayer(QWidget *parent) : QtAnimationWidget(parent)
 {
+    m_parent = parent->parentWidget();
+
     m_strDirPath = AppConfig::ReadSetting("Video", "location", "/").toString();
     if (m_strDirPath == "/") {
         m_strDirPath = qApp->applicationDirPath() + "/video/";
@@ -75,7 +77,7 @@ void VideoPlayer::InitWidget()
     connect(m_videosList, SIGNAL(currentItemClicked(QtPageListWidgetItem*)), this, SLOT(SltItemClicked(QtPageListWidgetItem *)));
     verLayoutCentor->addWidget(m_videosList, 5);
 
-    m_videoWidget = new QtVideoWidget(this);
+    m_videoWidget = new QtVideoWidget(QRect(0,0,854,480), m_parent);
     m_videoWidget->hide();
 
     m_dirDialog = new QtFileDialog(this);
@@ -100,7 +102,7 @@ void VideoPlayer::SltItemClicked(QtPageListWidgetItem *item)
 {
     QFileInfo fileInfo(item->m_strPath);
     m_videoWidget->setMedia(fileInfo.fileName(), item->m_nId);
-    m_videoWidget->setGeometry(0, 0, this->width(), this->height());
+//    m_videoWidget->setGeometry(0, 0, this->width(), this->height());
     m_videoWidget->show();
 }
 
@@ -117,7 +119,7 @@ void VideoPlayer::SltDirSelected(const QString &fileName)
 
 void VideoPlayer::SltDirDialogClose()
 {
-    m_dirDialog->StartAnimation(QPoint(0, 0), QPoint(this->width(), -this->height()), 200, false);
+    m_dirDialog->StartAnimation(QPoint(0,0), QPoint(this->width(), -this->height()), 200, false);
 }
 
 void VideoPlayer::SltToolBtnClicked(int index)
@@ -136,12 +138,13 @@ void VideoPlayer::SltToolBtnClicked(int index)
 
 void VideoPlayer::resizeEvent(QResizeEvent *e)
 {
-    m_dirDialog->resize(this->size());
     m_scaleX = (this->width() * 1.0) / m_nBaseWidth;
     m_scaleY = (this->height() * 1.0) / m_nBaseHeight;
+    m_dirDialog->resize(this->size());
 
     if (NULL != m_videoWidget) {
-        m_videoWidget->setGeometry(0, 0, this->width(), this->height());
+//        m_videoWidget->setGeometry(0, 0, this->width(), this->height());
+        m_videoWidget->resize(m_parent->size());
     }
     QWidget::resizeEvent(e);
 }

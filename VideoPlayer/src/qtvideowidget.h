@@ -30,7 +30,7 @@ class QtVideoWidget : public QtWidgetBase
 {
     Q_OBJECT
 public:
-    explicit QtVideoWidget(QWidget *parent = 0);
+    explicit QtVideoWidget(const QRect &rect, QWidget *parent = 0);
     ~QtVideoWidget();
 
     void setMedia(const QString &name, int index);
@@ -42,6 +42,7 @@ signals:
 public slots:
 
 private:
+    QRect console;
     QMediaPlayer    *m_player;
     PlayTitleBarWidget  *m_titleBar;
     PlayerBarWidget *m_playBar;

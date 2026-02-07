@@ -30,6 +30,7 @@ public:
 
 private:
     QString             m_strDirPath;
+    QWidget             *m_parent;
 
     VideoListViewer     *m_videosList;
     QtVideoWidget       *m_videoWidget;
