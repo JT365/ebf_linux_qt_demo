@@ -22,6 +22,8 @@
 
 PhotosView::PhotosView(QWidget *parent) : QtAnimationWidget(parent)
 {
+    m_parent = parent->parentWidget();
+
     m_strDirPath = AppConfig::ReadSetting("Photos", "location", "/").toString();
     if (m_strDirPath == "/") {
         m_strDirPath = qApp->applicationDirPath() + "/photos/";
@@ -101,8 +103,9 @@ void PhotosView::SltLoadPhotos()
 
 void PhotosView::SltCurrentItemClicked(QtPageListWidgetItem *item)
 {
-    ImageViewer *imageView = new ImageViewer(this);
-    imageView->setGeometry(0, 0, this->width(), this->height());
+    ImageViewer *imageView = new ImageViewer(QRect(0,0,854,480), m_parent);
+//    imageView->setGeometry(0, 0, this->width(), this->height());
+    imageView->resize(m_parent->size());
     imageView->SetPixmap(item->m_nId, m_listItems);
 }
 

@@ -140,10 +140,10 @@ void BottomBarWidget::mouseReleaseEvent(QMouseEvent *e)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////
-ImageViewer::ImageViewer(QWidget *parent) : QWidget(parent)
+ImageViewer::ImageViewer(const QRect &rect, QWidget *parent) : QWidget(parent)
 {
     this->setAttribute(Qt::WA_DeleteOnClose);
-
+    console = rect;
     m_bPressed = false;
     m_nScaleFactor = 100;
     m_nRotate = 0;
@@ -263,11 +263,11 @@ void ImageViewer::setToolBarVisible(bool bOk)
     this->update();
 
     if (bOk)  {
-        m_titleBar->SetAnimation(QPoint(0, -50), QPoint(0, 0));
-        m_bottomBar->SetAnimation(QPoint(0, this->height()), QPoint(0, this->height() - 50));
+        m_titleBar->SetAnimation(QPoint(console.x(), -50), QPoint(console.x(), 0));
+        m_bottomBar->SetAnimation(QPoint(console.x(), this->height()), QPoint(console.x(), this->height() - 50));
     } else {
-        m_titleBar->SetAnimation(QPoint(0, 0), QPoint(0, -50));
-        m_bottomBar->SetAnimation(QPoint(0, this->height() - 50), QPoint(0, this->height()));
+        m_titleBar->SetAnimation(QPoint(console.x(), 0), QPoint(console.x(), -50));
+        m_bottomBar->SetAnimation(QPoint(console.x(), this->height() - 50), QPoint(console.x(), this->height()));
     }
 }
 
@@ -335,10 +335,22 @@ void ImageViewer::SltPlaySlide()
 
 void ImageViewer::resizeEvent(QResizeEvent *e)
 {
-    m_titleBar->setGeometry(0, -50, this->width(), 50);
-    m_bottomBar->setGeometry(0, this->height(), this->width(), 50);
-    m_btnPrev->setGeometry(10, (this->height() - BTN_SIZE) / 2, BTN_SIZE, BTN_SIZE);
-    m_btnNext->setGeometry(this->width() - 10 - BTN_SIZE, (this->height() - BTN_SIZE) / 2, BTN_SIZE, BTN_SIZE);
+    qDebug() << "resize" << console;
+    console = QRect(212, 0, console.width(), console.height());
+    qDebug() << "resize after" << console;
+    qDebug() << "this size" << this->size();
+//    m_titleBar->setGeometry(console.x(), -50, this->width(), 50);
+    m_titleBar->resize(console.width(), 50);
+    m_titleBar->move(console.x(), -50);
+//    m_bottomBar->setGeometry(console.x(), this->height(), this->width(), 50);
+    m_bottomBar->resize(console.width(), 50);
+    m_bottomBar->move(console.x(), this->height());
+    //    m_btnPrev->setGeometry(10, (this->height() - BTN_SIZE) / 2, BTN_SIZE, BTN_SIZE);
+    m_btnPrev->resize(BTN_SIZE, BTN_SIZE);
+    m_btnPrev->move(console.x()+10, (this->height() - BTN_SIZE) / 2);
+    //    m_btnNext->setGeometry(this->width() - 10 - BTN_SIZE, (this->height() - BTN_SIZE) / 2, BTN_SIZE, BTN_SIZE);
+    m_btnNext->resize(BTN_SIZE, BTN_SIZE);
+    m_btnNext->move(console.x()+console.width() - 10 - BTN_SIZE, (this->height() - BTN_SIZE) / 2);
     QWidget::resizeEvent(e);
 }
 
@@ -346,7 +358,8 @@ void ImageViewer::paintEvent(QPaintEvent *)
 {
     QPainter painter(this);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    painter.fillRect(this->rect(), m_bToolBtnShow ? QColor("#f3f3f3") : QColor("#000000"));
+//    painter.fillRect(this->rect(), m_bToolBtnShow ? QColor("#f3f3f3") : QColor("#000000"));
+    painter.fillRect(this->rect(), QColor("#000000"));
 
     painter.save();
     painter.setOpacity(m_opacity);

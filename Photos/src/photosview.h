@@ -30,7 +30,7 @@ public:
 
 private:
     QString m_strDirPath;
-
+    QWidget             *m_parent;
     PhotoListView *m_photoListView;
     QMap<int, QtPageListWidgetItem*> m_listItems;
     QtFileDialog            *m_dirDialog;

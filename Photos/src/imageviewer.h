@@ -64,7 +64,7 @@ class ImageViewer : public QWidget
 {
     Q_OBJECT
 public:
-    explicit ImageViewer(QWidget *parent = 0);
+    explicit ImageViewer(const QRect &rect, QWidget *parent = 0);
     ~ImageViewer();
 
     void SetPixmap(int id, QMap<int, QtPageListWidgetItem*> pixmaps);
@@ -80,7 +80,7 @@ private slots:
 
 private:
     QMap<int, QtPageListWidgetItem*> m_listPixmaps;
-
+    QRect console;
     QPixmap     m_pixmap;
     QPixmap     m_pixmapTemp;
 
