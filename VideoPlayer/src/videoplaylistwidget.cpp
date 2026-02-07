@@ -96,8 +96,14 @@ QMap<int, QtListWidgetItem *> MediaPlayListWidget::items()
 
 void MediaPlayListWidget::ScanDirMedias(const QString &path)
 {
-    QDir dir(path);
-    if (!dir.exists()) return;
+    QFileInfo fileInfo(path);
+    QDir dir;
+
+    if (fileInfo.isDir())
+        dir = QDir(path);
+    else
+        dir = fileInfo.dir();
+
     dir.setFilter(QDir::Dirs| QDir::Files);
     dir.setSorting(QDir::DirsFirst);
     QFileInfoList list = dir.entryInfoList();
