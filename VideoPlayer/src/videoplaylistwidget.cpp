@@ -45,7 +45,7 @@ void VideoPlayListWidget::drawItemInfo(QPainter *painter, QtListWidgetItem *item
 
     painter->setPen(m_nCurrentIndex == item->m_nId ? QColor("#02A7F0") : QColor("#ffffff"));
     QFont font(Skin::m_strAppFontNormal);
-    font.setPixelSize(24);
+    font.setPixelSize(16);
     painter->setFont(font);
     rect = QRect(rect.left() + 10, rect.top(), rect.width() - 10, rect.height());
     painter->drawText(rect, Qt::AlignVCenter, item->m_strBaseName);
@@ -165,7 +165,7 @@ void MediaPlayListWidget::paintEvent(QPaintEvent *)
 
     painter.setPen(QColor("#ffffff"));
     QFont font(Skin::m_strAppFontBold);
-    font.setPixelSize(24);
+    font.setPixelSize(18);
     painter.setFont(font);
     painter.drawText(0, 0, m_nBaseWidth, 40, Qt::AlignCenter, tr("Playlist"));
 }
