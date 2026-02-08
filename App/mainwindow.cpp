@@ -226,7 +226,6 @@ void MainWindow::SltCurrentAppChanged(int index)
     }
         break;
     case 16: {
-        if(CheckDevice("背光调节"))
             m_widgetWorkSpace = new BackLightWidget(this);
     }
         break;
