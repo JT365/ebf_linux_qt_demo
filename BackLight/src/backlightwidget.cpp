@@ -38,7 +38,7 @@ void BackLightWidget::InitWidget()
     widgetTitle->SetScalSize(Skin::m_nScreenWidth, 80);
     widgetTitle->SetBackground(Qt::transparent);
     widgetTitle->setFont(QFont(Skin::m_strAppFontBold));
-    widgetTitle->SetTitle(tr("Brightness Adjustment"), "#ffffff", 24);
+    widgetTitle->SetTitle(tr("Brightness Adjustment"), "#ffffff", 28);
     widgetTitle->SetBtnHomePixmap(QPixmap(":/images/browser/ic_prev_pre.png"), QPixmap(":/images/browser/ic_prev.png"));
     connect(widgetTitle, SIGNAL(signalBackHome()), this, SIGNAL(signalBackHome()));
 

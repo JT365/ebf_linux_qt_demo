@@ -46,7 +46,8 @@ void PhotosView::InitWidget()
     QtWidgetTitleBar *widgetTitle = new QtWidgetTitleBar(this);
     widgetTitle->SetScalSize(Skin::m_nScreenWidth, 60);
     widgetTitle->SetBackground(QColor("#f0f0f0"));
-    widgetTitle->SetTitle(tr("Photos"), "#333333", 25);
+    widgetTitle->setFont(QFont(Skin::m_strAppFontBold));
+    widgetTitle->SetTitle(tr("Photos"), "#333333", 28);
     connect(widgetTitle, SIGNAL(signalBtnClicked(int)), this, SLOT(SltToolBtnClicked(int)));
 
     m_btnBack = new QtPixmapButton(BtnBack, QRect(10, 10, 40, 40), QPixmap(":/images/ebook/ic_back.png"), QPixmap(":/images/ebook/ic_back.png"));

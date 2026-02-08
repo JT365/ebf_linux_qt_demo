@@ -48,7 +48,7 @@ void VideoPlayer::InitWidget()
     QtWidgetTitleBar *m_widgetTitle = new QtWidgetTitleBar(this);
     m_widgetTitle->SetScalSize(Skin::m_nScreenWidth, 80);
     m_widgetTitle->SetBackground(Qt::transparent);
-    m_widgetTitle->setFont(QFont(Skin::m_strAppFontNormal));
+    m_widgetTitle->setFont(QFont(Skin::m_strAppFontBold));
     m_widgetTitle->SetTitle(tr("Video Player"), "#ffffff", 28);
     m_widgetTitle->SetBtnHomePixmap(QPixmap(":/images/browser/ic_prev_pre.png"), QPixmap(":/images/browser/ic_prev.png"));
     connect(m_widgetTitle, SIGNAL(signalBtnClicked(int)), this, SLOT(SltToolBtnClicked(int)));

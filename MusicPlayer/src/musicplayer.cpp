@@ -59,8 +59,8 @@ void MusicPlayer::InitWidget()
     QtWidgetTitleBar *widgetTitle = new QtWidgetTitleBar(this);
     widgetTitle->SetScalSize(Skin::m_nScreenWidth, 60);
     widgetTitle->SetBackground(Qt::transparent);
-    widgetTitle->setFont(QFont(Skin::m_strAppFontNormal));
-    widgetTitle->SetTitle(tr("Music Player"), "#ffffff", 24);
+    widgetTitle->setFont(QFont(Skin::m_strAppFontBold));
+    widgetTitle->SetTitle(tr("Music Player"), "#ffffff", 28);
     connect(widgetTitle, SIGNAL(signalBackHome()), this, SIGNAL(signalBackHome()));
 
     QHBoxLayout *horLayoutCentor = new QHBoxLayout();
