@@ -50,7 +50,9 @@ void TitleBarWidget::paintEvent(QPaintEvent *)
     painter.drawPixmap(m_rectBack, QPixmap(":/images/photos/toolbar/ic_back.png"));
 
     painter.setPen("#333333");
-    painter.setFont(QFont(Skin::m_strAppFontNormal, 18));
+    QFont font(Skin::m_strAppFontNormal);
+    font.setPixelSize(26);
+    painter.setFont(font);
     painter.drawText(this->rect(), Qt::AlignCenter, m_strText);
     painter.setPen("#cacaca");
     painter.drawLine(this->rect().bottomLeft(), this->rect().bottomRight());
@@ -335,10 +337,9 @@ void ImageViewer::SltPlaySlide()
 
 void ImageViewer::resizeEvent(QResizeEvent *e)
 {
-    qDebug() << "resize" << console;
-    console = QRect(212, 0, console.width(), console.height());
-    qDebug() << "resize after" << console;
-    qDebug() << "this size" << this->size();
+
+    console = QRect((this->width()-console.width())/2, 0, console.width(), console.height());
+
 //    m_titleBar->setGeometry(console.x(), -50, this->width(), 50);
     m_titleBar->resize(console.width(), 50);
     m_titleBar->move(console.x(), -50);
