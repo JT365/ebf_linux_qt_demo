@@ -103,7 +103,7 @@ void PhotosView::SltLoadPhotos()
 
 void PhotosView::SltCurrentItemClicked(QtPageListWidgetItem *item)
 {
-    ImageViewer *imageView = new ImageViewer(QRect(0,0,854,480), m_parent);
+    ImageViewer *imageView = new ImageViewer(this->rect(), m_parent);
 //    imageView->setGeometry(0, 0, this->width(), this->height());
     imageView->resize(m_parent->size());
     imageView->SetPixmap(item->m_nId, m_listItems);
