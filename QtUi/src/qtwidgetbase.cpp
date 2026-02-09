@@ -115,6 +115,7 @@ QtWidgetTitleBar::QtWidgetTitleBar(QWidget *parent) : QtWidgetBase(parent)
     m_pixmapBackground = QPixmap();
     m_colorBackground = "#fafafa";
     m_colorText = "#333333";
+    m_nFontSize = 18;
 
     m_btnHome = new QtPixmapButton(0, QRect(10, 10, 40, 40),
                                    QPixmap(":/images/browser/ic_prev.png"),
