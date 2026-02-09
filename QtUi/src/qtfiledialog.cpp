@@ -101,11 +101,13 @@ void QtFileDialog::InitWidget()
     QButtonGroup *btnGroup = new QButtonGroup(this);
     QPushButton *btnHome = new QPushButton(widgetRecent);
     btnGroup->addButton(btnHome, 0);
+    btnHome->setStyleSheet("QPushButton { font-size: 16px; }");
     btnHome->setText("home");
     verLayoutRecent->addWidget(btnHome);
 
     QPushButton *btnRoot = new QPushButton(widgetRecent);
     btnRoot->setText("FAT32");
+    btnHome->setStyleSheet("QPushButton { font-size: 16px; }");
     btnGroup->addButton(btnRoot, 1);
     verLayoutRecent->addWidget(btnRoot);
 
@@ -117,23 +119,24 @@ void QtFileDialog::InitWidget()
     m_listView = new QtPressMoveListView(this);
     m_listView->SetIconMode();
     m_listView->setDragDropMode(QListView::NoDragDrop);
-    m_listView->setStyleSheet("QListView { font-size: 16pt; }");
+    m_listView->setStyleSheet("QListView { font-size: 16px; }");
 
     QHBoxLayout *horLayoutLineEdit = new QHBoxLayout();
     horLayoutLineEdit->setContentsMargins(10, 8, 10, 8);
     horLayoutLineEdit->setSpacing(10);
     m_labelFilename = new QLabel(tr("File name:"), this);
+    m_labelFilename->setStyleSheet("QLabel { font-size: 16px; }");
     horLayoutLineEdit->addWidget(m_labelFilename);
 
     m_lineEditPath = new LineEdit(this);
     m_lineEditPath->setReadOnly(m_bSaveFile);
-    m_lineEditPath->setStyleSheet(QString("QLineEdit{border: 1px solid #5b5b5b; color:#333333; min-height: 24px;}"
+    m_lineEditPath->setStyleSheet(QString("QLineEdit{border: 1px solid #5b5b5b; color:#333333; min-height: 24px;font: 16px;}"
                                           "QLineEdit::focus{border: 1px solid #0078d7;}"));
     horLayoutLineEdit->addWidget(m_lineEditPath, 1);
     connect(m_lineEditPath, SIGNAL(signalFocus(bool)), this, SLOT(SltTextFocusChanged(bool)));
 
     QPushButton *btnOpen = new QPushButton(this);
-    btnOpen->setStyleSheet(QString("QPushButton {border: 1px solid #5b5b5b; border-radius: 2px; "
+    btnOpen->setStyleSheet(QString("QPushButton {border: 1px solid #5b5b5b; border-radius: 2px; font-size: 16px;"
                                    "min-width: 80px; min-height: 24px;color: #333333; }"
                                    "QPushButton:pressed {border: 1px solid #0078d7;}"));
     btnOpen->setText(tr("Select"));
