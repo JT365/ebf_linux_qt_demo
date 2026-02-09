@@ -162,6 +162,7 @@ void QtVideoWidget::SltShowMenuList()
 {
     m_playList->setVisible(!m_playList->isVisible());
     m_volumeSlider->setVisible(false);
+    this->setCursor(Qt::ArrowCursor);
 }
 
 void QtVideoWidget::SltChangeVolume()
@@ -169,6 +170,7 @@ void QtVideoWidget::SltChangeVolume()
     //    QPoint pos = m_titleBar->geometry().topRight();
     //    m_volumeSlider->move(pos.x() - 80, pos.y() - m_volumeSlider->height() + 20);
     m_volumeSlider->setVisible(!m_volumeSlider->isVisible());
+    this->setCursor(Qt::ArrowCursor);
 }
 
 void QtVideoWidget::resizeEvent(QResizeEvent *event)
