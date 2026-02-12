@@ -90,7 +90,7 @@
 
             if (m_transition==Flip) {
                 m_currentrect=QRect(rect().x(), rect().y(), rect().width(), rect().height()/2+1);
-                update(m_currentrect);
+                update();
             }
             else {
                 update();
@@ -226,6 +226,7 @@
         p.setRenderHint(QPainter::Antialiasing, true);
 
         int w = width();
+        int h = height();
         int hw = width() / 2;
         int hh = height() / 2;
 
@@ -233,21 +234,17 @@
         if (index <= 5)
         {
             // redraw lower half when there is first time update
-            if (m_whitestrip==0)  {
-
-                    qDebug() << "first rotate";
-                    m_whitestrip = 1;
-
-                    p.fillRect(QRect(rect().x(), hh, w, hh+1), canvas_col);
-                    p.drawPixmap(0, 0, m_lastPixmap);
-            }
+            p.setClipRect(0, hh, w, hh);
+            p.fillRect(QRect(rect().x(), rect().y(), w, hh+1), canvas_col);
+            p.drawPixmap(0, 0, m_lastPixmap);
 
             // draw upper half image
+            p.setClipRect(0, 0, w, hh);
             p.fillRect(QRect(rect().x(), rect().y(), w, hh+1), canvas_col);
             p.setClipRect(0, 0, w, hh*(index+1)/6);
             p.drawPixmap(0, 0, m_pixmap);
             if (index<5) {
-                p.setClipRect(0, 0, w, hh);
+                p.setClipRect(0, hh*(index+1)/6, w, hh*(5-index)/6);
 
                 // the top part of the old pixmap is flipping
                 int angle = -180 * index / 10;
@@ -268,29 +265,24 @@
         }
         else
         {
-
-            // redraw upper half when there is mouse click
-            if (!m_currentrect.intersects(event->rect()))  {
-                qDebug() << "redraw upper half" << event->rect() << m_currentrect;
+            // redraw upper half
+           {
                 p.setClipRect(0, 0, width(), hh);
-                p.fillRect(QRect(rect().x(), rect().y(), w, hh+1), canvas_col);
-//                drawFrame(&p, m_fr);
+                p.fillRect(QRect(rect().x(), rect().y(), w, h), canvas_col);
                 p.drawPixmap(0, 0, m_pixmap);
             }
-            else {
 
-                p.setClipRect(0, hh, width(), hh);
-                p.fillRect(QRect(rect().x(), rect().y()+hh, w, hh+1), canvas_col);
-                p.setClipRect(0, hh*(index-5)/6, w, hh);
-                p.drawPixmap(0, -hh, m_lastPixmap);
+            p.setClipRect(0, hh, w, hh);
+            p.fillRect(QRect(rect().x(), rect().y(), w, h), canvas_col);
 
             if (index<10) {
-                p.setClipRect(0, hh*(index-1)/5, w, hh*(11-index)/6);
-//                drawFrame(&p, m_fr);
+                // draw base picture
 
-                // the bottom part is still the old pixmap
-//                p.drawPixmap(0, 0, m_lastPixmap);
-                p.setClipRect(0, hh, w, hh);
+                p.setClipRect(0, hh+hh*(index-5)/6, w, hh);
+                p.drawPixmap(0, 0, m_lastPixmap);
+
+                // draw rotate part
+                p.setClipRect(0, hh, w, hh*(index-5)/6);
 
                 // the bottom part of the new pixmap is flipping
                 int angle = 180 - 180 * m_shadowindex / 10;
@@ -303,17 +295,12 @@
                 p.resetTransform();
             }
             else {
-                // m_shadowindex == 10
-                p.setClipRect(0, hh, w, hh);
-//                drawFrame(&p, m_fr);
-
                 // the bottom part is still the old pixmap
                 p.drawPixmap(0, 0, m_pixmap);
             }
-            }
         }
 
-        p.setClipRect(0, 0, w, height());
+        p.setClipRect(0, 0, w, h);
         p.setPen(QPen(QColor(canvas_col), 6));
         int j = rect().top() + hh ;
         p.drawLine(rect().left(), j, rect().right(), j);
@@ -523,7 +510,7 @@
                 else {
                     m_currentrect=QRect(rect().x(), rect().y()+hh-1, rect().width(), hh+1);
                 }
-                update(m_currentrect);
+                update();
             }
             else if (m_transition == Rotate) {
                 m_shadowindex = m_animator.currentFrame();
@@ -567,7 +554,7 @@
                     m_currentrect=QRect(rect().x(), rect().y()+rect().height()/2-1, rect().width(), rect().height()/2+1);
                 }
 
-                update(m_currentrect);
+                update();
             }
             else if (m_transition == Rotate) {
                 paintRotate();
