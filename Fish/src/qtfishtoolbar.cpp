@@ -48,7 +48,9 @@ void FishTitleBarWidget::paintEvent(QPaintEvent *)
     painter.drawPixmap(m_rectMenu.topLeft(), QPixmap(":/images/fish/menu_icon.png"));
 
     painter.setPen("#ffffff");
-    painter.setFont(QFont(Skin::m_strAppFontNormal, 18));
+    QFont font(Skin::m_strAppFontNormal);
+    font.setPixelSize(26);
+    painter.setFont(font);
     painter.drawText(0, 0, m_nBaseWidth, m_nBaseHeight, Qt::AlignCenter, m_strText);
 }
 

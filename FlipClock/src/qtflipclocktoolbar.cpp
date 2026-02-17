@@ -49,8 +49,10 @@ void FlipClockTitleBarWidget::paintEvent(QPaintEvent *)
     painter.drawPixmap(m_rectBack.topLeft(), QPixmap(":/images/flipclock/ic_back.png"));
     painter.drawPixmap(m_rectMenu.topLeft(), QPixmap(":/images/flipclock/menu_icon.png"));
 
+    QFont font(Skin::m_strAppFontNormal);
+    font.setPixelSize(26);
+    painter.setFont(font);
     painter.setPen("#ffffff");
-    painter.setFont(QFont(Skin::m_strAppFontNormal, 18));
     painter.drawText(0, 0, m_nBaseWidth, m_nBaseHeight, Qt::AlignCenter, m_strText);
 }
 
