@@ -127,6 +127,15 @@ void MediaPlayListWidget::ScanDirMedias(const QString &path)
 
 void MediaPlayListWidget::LoadLocalFiles(const QString &path)
 {
+    // 1. 让 QtListWidget 清掉旧的 item（通过传空 map）
+    m_listWidget->SetItems(QMap<int, QtListWidgetItem*>());
+
+    // 2. 清空我们自己的指针视图（不 delete）
+    m_mapItems.clear();
+
+    // 3. 清空播放列表
+    m_playList->clear();
+
     // 扫描sdk目录
     ScanDirMedias(path);
 

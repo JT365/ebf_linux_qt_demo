@@ -240,6 +240,7 @@ void QtListWidget::ClearItems()
         delete item;
         item = NULL;
     }
+    m_listItems.clear();   // ← 这一行加上之后，逻辑闭环
 }
 
 QSize QtListWidget::sizeHint() const
